@@ -51,8 +51,8 @@
 |---|---|
 | [login-privacy.md](login-privacy.md) | 로그인·개인정보 설정, 보안 대응표, 탈퇴 점검 |
 | [admin-page-checklist.md](admin-page-checklist.md) | 관리자 페이지 요소와 이유 |
-| [plan-implementation-status.md](plan-implementation-status.md) | 기획안 대비 구현 체크리스트 |
-| [next-steps-checklist.md](next-steps-checklist.md) | 이후 할 일 |
+| [plan-implementation-status.md](plan-implementation-status.md) | 기획안 대비 구현 체크리스트 + **이후 할 일 우선순위 목록 (2026-12-03 갱신)** |
+| [next-steps-checklist.md](next-steps-checklist.md) | 직접 확인 절차 (Vertex AI 연결·에이전트별) · 그때 메모한 항목 |
 | [시연 가이드](demo-guide.md) | 발표 시연용: 시연 전 확인, 사용자·관리자 시연 단계(누르는 것·보이는 것·말할 것), 되돌리기, 막혔을 때 |
 | [발표 대본](presentation-script.md) | 발표 슬라이드 10장 장별 대본(시간 표시), 시연으로 넘어가는 말, 마무리, 예상 질문 |
 | [유사 서비스 분석](competitive-analysis.html) | SCC·Wiz·Defender·Orca·Prowler 등 비교, 비슷한 기능의 MCP 서버(SCC·gcloud·Prowler·Wiz·Steampipe), 오픈소스·논문 링크 (2026-12-02 조사) |

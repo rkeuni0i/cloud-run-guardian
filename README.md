@@ -6,7 +6,8 @@ Cloud Run 프로젝트의 보안 설정을 점검해 100점 점수와 해결 방
 - **GitHub 저장소: [rkeuni0i/cloud-run-guardian](https://github.com/rkeuni0i/cloud-run-guardian)**
 - 기획안: `../클라우드보안에이전트기획/langgraph-security-agent-plan.html` (3차 · 2026-12-02 구현 반영)
 - **개발 문서 모음: [docs/README.md](docs/README.md)** — PRD · 요구사항 · 설계 · API · ERD · ADR · 테스트 · 배포 · 운영
-- 현재 상태 (2026-12-02): Phase 0~4 완료, Phase 5(실제 실행) 기본 켜짐 · 실행 계정 가장 권한 부여됨(48시간 조건, 12-04 11:02 만료) · 조회는 REST 직접 호출 · 테스트 287개 통과
+- 현재 상태 (2026-12-03 발표 후): Phase 0~5 완료(Phase 5 실제 실행 기본 켜짐 · 실행 계정 가장 권한은 48시간 조건으로 12-04 11:02 만료) · 조회는 REST 직접 호출 · 지식베이스 82개 · 테스트 294개 통과
+- 이후 할 일: [docs/plan-implementation-status.md](docs/plan-implementation-status.md) 3장 (CI, 진행 상황 표시, 비인가 접근 탐지, Phase 6·7 등)
 - 사실 판정·명령 생성은 코드, 설명·우선순위 해석은 LLM(Vertex AI `gemini-3.8-flash`), 변경 승인은 사람이 합니다.
 
 ## 빠른 시작

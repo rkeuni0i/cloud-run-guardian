@@ -34,7 +34,7 @@
 
 ## 4. 테스트
 
-- `python -m pytest -q` 전부 통과해야 병합. 현재 290개.
+- `python -m pytest -q` 전부 통과해야 병합. 현재 294개.
 - 클라우드에 접속하지 않습니다: gcloud는 `DemoRunner`·가짜 Runner, Google OAuth는 `FakeOAuth`, LLM은 가짜 응답.
 - 버그를 고치면 **재현 테스트를 먼저** 추가합니다 (예: `test_session_cookie_name_is_per_port`, 에이전트 요청자 회귀 테스트).
 - 화면 변경은 브라우저로 직접 확인하고 PR에 스크린샷.

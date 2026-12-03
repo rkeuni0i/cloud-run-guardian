@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>내 정보 · Cloud Run Guardian</title>
+  <link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.6 7.5 9.5 4.3-.9 7.5-4.9 7.5-9.5V6L12 3z"/></svg>Cloud Run Guardian</a>
+    <nav id="nav"></nav>
+  </header>
+  <main class="wrap">
+    <h1>내 정보</h1>
+    <p class="lead">저장된 내 정보와 동의 내역을 확인하고, 로그아웃하거나 탈퇴할 수 있어요.</p>
+    <div id="msg"></div>
+    <section class="card" id="info"></section>
+
+    <section class="card" id="delete-card">
+      <h2 class="first">탈퇴</h2>
+      <p>탈퇴하면 아래 정보를 <b>바로 파기</b>합니다. 숨김 처리가 아니라 실제로 지우며, 되돌릴 수 없어요.</p>
+      <ul class="small">
+        <li>회원 정보(가명 계정 키·동의 기록·연령 구분·법정대리인 정보)</li>
+        <li>내가 만든 변경 요청과 승인 기록, 변경 진행 기록(체크포인트)</li>
+        <li>내가 남긴 질문 (다른 사람 질문과 합쳐진 경우 내 질문만 삭제)</li>
+        <li>감사 기록의 내 행동 내용 (위·변조 확인용 해시만 남고 내용은 파기)</li>
+        <li>서버 메모리의 로그인 세션·분석 결과·대화 기억, Google 권한 토큰(철회)</li>
+        <li>이 브라우저에 저장된 화면 설정</li>
+      </ul>
+      <p class="small muted">관리자가 승인해 지식베이스에 추가된 설명은 서비스 내용이라 남지만, 내가 남긴 질문 원문이나 나와의 연결은 남지 않아요.</p>
+      <label class="field"><span>확인을 위해 <b>탈퇴</b>라고 입력하세요</span><input id="confirm" maxlength="10" autocomplete="off"></label>
+      <div class="row"><button class="btn danger" id="delete-btn" type="button" disabled>탈퇴하고 내 정보 파기</button></div>
+    </section>
+    <p class="foot"><a href="/privacy">개인정보 처리방침</a><a href="/terms">이용약관</a></p>
+  </main>
+  <script src="/static/icons.js"></script>
+  <script src="/static/common.js"></script>
+  <script src="/static/account.js"></script>
+</body>
+</html>

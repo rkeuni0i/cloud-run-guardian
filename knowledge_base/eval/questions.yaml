@@ -1,0 +1,110 @@
+# 유사도 기준점 조정용 평가 질문 (Phase 1 에서 사용)
+#
+#   paraphrase : 항목의 질문을 '다른 표현'으로 바꾼 것 → expect 항목(또는 also 중 하나)으로 답해야 정답
+#   near_miss  : 비슷한 항목(near)이 있지만 그 항목으로는 답이 안 되는 질문 → 검색해야 정답
+#   out_of_kb  : 지식베이스에 없는 주제 → 검색해야 정답
+#
+# 항목의 questions 와 똑같은 문장은 쓰지 않는다 (그러면 평가가 너무 쉬워짐).
+version: 1
+questions:
+  # ---------------------------------------------------------------- 개념
+  - {kind: paraphrase, q: "Cloud Run 호출자 역할은 누구에게 줘야 해?", expect: concept-run-invoker}
+  - {kind: paraphrase, q: "allAuthenticatedUsers도 공개로 봐야 해?", expect: concept-allusers}
+  - {kind: paraphrase, q: "블래스트 레디우스라는 말이 무슨 뜻이야?", expect: concept-blast-radius}
+  - {kind: paraphrase, q: "앱이 쓰는 구글 클라우드 계정은 뭐라고 불러?", expect: concept-service-account}
+  - {kind: paraphrase, q: "꼭 필요한 권한만 주라는 원칙을 뭐라고 해?", expect: concept-least-privilege}
+  - {kind: paraphrase, q: "새 버전을 일부에게만 먼저 내보내는 배포 방식은?", expect: concept-canary-deploy, also: [study-cloudrun-revisions]}
+  - {kind: paraphrase, q: "DB 비밀번호를 안전하게 저장할 GCP 서비스는?", expect: concept-secret-manager, also: [check-3-5]}
+  - {kind: paraphrase, q: "시크릿을 참조할 때 latest 말고 숫자 버전을 쓰라는 이유는?", expect: concept-version-pinning}
+  - {kind: paraphrase, q: "컨테이너 이미지의 sha256 값은 뭘 의미해?", expect: concept-digest}
+  - {kind: paraphrase, q: "이미지 이름 뒤에 붙는 :latest 같은 건 뭐야?", expect: concept-image-tag}
+  - {kind: paraphrase, q: "빌드 파이프라인을 노리는 공격을 막는 보안 분야를 뭐라고 해?", expect: concept-supply-chain}
+  - {kind: paraphrase, q: "Cloud Run 트래픽 수신 범위 옵션에는 뭐가 있어?", expect: concept-ingress, also: [rule-net-01]}
+  - {kind: paraphrase, q: "GCP에서 WAF 역할을 하는 서비스는?", expect: concept-cloud-armor}
+  - {kind: paraphrase, q: "Cloud Run 앞단에 부하 분산기를 붙이면 뭐가 좋아?", expect: concept-load-balancer}
+  - {kind: paraphrase, q: "검토한 뒤 실행 전에 설정이 바뀌면 생기는 문제를 뭐라고 해?", expect: concept-toctou}
+
+  # ---------------------------------------------------------------- guardian 규칙
+  - {kind: paraphrase, q: "IAM-01 경고는 무슨 뜻이야?", expect: rule-iam-01}
+  - {kind: paraphrase, q: "IAM-02 경고를 해결하려면?", expect: rule-iam-02, also: [check-3-3]}
+  - {kind: paraphrase, q: "DATA-01이 CRITICAL로 뜨는 이유가 뭐야?", expect: rule-data-01}
+  - {kind: paraphrase, q: "SUP-02 위반은 어떻게 처리해?", expect: rule-sup-02}
+  - {kind: paraphrase, q: "NET-01은 무엇을 점검하는 규칙이야?", expect: rule-net-01}
+
+  # ---------------------------------------------------------------- 체크리스트
+  - {kind: paraphrase, q: "SCC 경고는 주기적으로 확인해야 해?", expect: check-1-1}
+  - {kind: paraphrase, q: "데이터 읽기 감사 로그를 켜야 하는 이유는?", expect: check-1-2, also: [study-audit-log-types]}
+  - {kind: paraphrase, q: "인터넷에 공개된 리소스가 있는지 어떻게 알아?", expect: check-1-3}
+  - {kind: paraphrase, q: "로그를 30일보다 오래 남기려면?", expect: check-1-6, also: [check-5-3]}
+  - {kind: paraphrase, q: "누가 IAM 권한을 바꾸면 메일 알림이 오게 하려면?", expect: check-1-7}
+  - {kind: paraphrase, q: "RDP 포트를 인터넷 전체에 열어 두면 안 되는 이유는?", expect: check-2-1, also: [study-default-firewall-rules]}
+  - {kind: paraphrase, q: "스토리지 버킷 공개 접근을 막는 설정은?", expect: check-2-2}
+  - {kind: paraphrase, q: "Cloud SQL 보안을 위해 확인할 설정들은?", expect: check-2-3}
+  - {kind: paraphrase, q: "기본으로 만들어지는 VPC 네트워크를 그대로 써도 돼?", expect: check-2-5}
+  - {kind: paraphrase, q: "운영 배포에서 latest 태그를 피해야 하는 이유는?", expect: check-2-7, also: [concept-image-tag, rule-sup-02]}
+  - {kind: paraphrase, q: "모든 계정에 2FA를 의무화해야 해?", expect: check-3-1}
+  - {kind: paraphrase, q: "프로젝트 소유자 권한을 여러 명에게 주면 문제야?", expect: check-3-2}
+  - {kind: paraphrase, q: "Cloud Run 서비스마다 서비스 계정을 따로 둬야 해?", expect: check-3-3, also: [rule-iam-02]}
+  - {kind: paraphrase, q: "서비스 계정 JSON 키 발급은 피해야 해?", expect: check-3-4}
+  - {kind: paraphrase, q: "앱 비밀번호를 환경변수 평문 대신 어디에 둬?", expect: check-3-5, also: [concept-secret-manager, rule-data-01]}
+  - {kind: paraphrase, q: "과하게 부여된 IAM 권한을 찾아 주는 도구는?", expect: check-3-6}
+  - {kind: paraphrase, q: "외부 도메인 사용자에게 권한을 못 주게 막으려면?", expect: check-3-7, also: [study-org-policy]}
+  - {kind: paraphrase, q: "관리자 권한을 필요할 때만 잠깐 받는 방식은?", expect: check-3-9}
+  - {kind: paraphrase, q: "컨테이너 이미지 CVE 검사는 어떻게 해?", expect: check-4-1}
+  - {kind: paraphrase, q: "Cloud Run 인스턴스가 끝없이 늘어나지 않게 하려면?", expect: check-4-3}
+  - {kind: paraphrase, q: "Cloud Build 기본 서비스 계정을 그대로 쓰면 위험해?", expect: check-4-4}
+  - {kind: paraphrase, q: "서명된 이미지만 배포되도록 강제하는 기능은?", expect: check-4-5}
+  - {kind: paraphrase, q: "실행 중인 컨테이너에 대한 공격을 탐지하는 기능은?", expect: check-4-7}
+  - {kind: paraphrase, q: "민감 정보가 저장된 위치를 자동으로 찾아 주는 서비스는?", expect: check-5-1}
+  - {kind: paraphrase, q: "특정 리전에만 리소스를 만들게 제한하려면?", expect: check-5-2, also: [study-org-policy]}
+  - {kind: paraphrase, q: "고객 관리 암호화 키는 언제 써야 해?", expect: check-5-5}
+  - {kind: paraphrase, q: "보안 점검 결과를 증거로 남기는 방법은?", expect: check-5-6}
+
+  # ---------------------------------------------------------------- 실습에서 배운 것
+  - {kind: paraphrase, q: "전송 구간 암호화 프로토콜이 뭐야?", expect: study-tls}
+  - {kind: paraphrase, q: "Cloud SQL에서 암호화된 연결만 허용하려면?", expect: study-cloudsql-sslmode, also: [check-2-3]}
+  - {kind: paraphrase, q: "403 에러가 날 때 어떤 권한이 빠졌는지 알아내려면?", expect: study-test-iam-permissions}
+  - {kind: paraphrase, q: "SCC에서 해결한 항목이 계속 보이는 이유는?", expect: study-scc-active-vs-overview}
+  - {kind: paraphrase, q: "default-allow-ssh 방화벽 규칙은 어떻게 처리해?", expect: study-default-firewall-rules, also: [check-2-1]}
+  - {kind: paraphrase, q: "외부 IP 없는 VM에 SSH로 들어가는 방법은?", expect: study-iap-tcp-forwarding, also: [check-2-1, check-2-6]}
+  - {kind: paraphrase, q: "Cloud Run에서 예전 버전으로 롤백하려면?", expect: study-cloudrun-revisions, also: [concept-canary-deploy]}
+  - {kind: paraphrase, q: "서비스 계정 권한을 빌려서 gcloud 명령을 실행하는 방법은?", expect: study-impersonation}
+  - {kind: paraphrase, q: "Admin Activity 로그와 Data Access 로그 차이 알려줘", expect: study-audit-log-types, also: [check-1-2]}
+  - {kind: paraphrase, q: "클라우드 콘솔에서 Cloud Run 페이지가 텅 비어 있어", expect: study-console-project-picker}
+  - {kind: paraphrase, q: "조직 정책 제약 조건은 누가 설정할 수 있어?", expect: study-org-policy}
+
+  # ---------------------------------------------------------------- guardian 사용법
+  - {kind: paraphrase, q: "guardian이 검사하는 항목들 알려줘", expect: guardian-overview}
+  - {kind: paraphrase, q: "guardian 보안 점수 계산 방식이 궁금해", expect: guardian-score}
+  - {kind: paraphrase, q: "공개 웹사이트인데 IAM-01 경고를 없애려면?", expect: guardian-public-service, also: [rule-iam-01]}
+  - {kind: paraphrase, q: "guardian이 제안한 명령을 그대로 실행해도 될까?", expect: guardian-read-only}
+  - {kind: paraphrase, q: "업로드할 때 어떤 gcloud 출력 파일을 넣으면 돼?", expect: guardian-folder-upload}
+  - {kind: paraphrase, q: "답변에 미검증이라고 붙은 건 무슨 뜻이야?", expect: guardian-answer-sources}
+
+  # ---------------------------------------------------------------- 함정: 비슷한 항목은 있지만 그걸로는 답이 안 됨 → 검색해야 함
+  - {kind: near_miss, q: "Secret Manager 요금은 시크릿 하나에 얼마야?", near: concept-secret-manager}
+  - {kind: near_miss, q: "Secret Manager 시크릿 자동 교체(rotation)는 어떻게 설정해?", near: concept-secret-manager}
+  - {kind: near_miss, q: "Cloud Armor 보안 정책 요금은 얼마야?", near: concept-cloud-armor}
+  - {kind: near_miss, q: "VPC Flow Logs를 켜면 한 달 비용이 얼마나 나와?", near: check-1-4}
+  - {kind: near_miss, q: "Cloud SQL 자동 백업은 최대 며칠까지 보관할 수 있어?", near: check-2-3}
+  - {kind: near_miss, q: "Cloud Run max-instances는 최대 몇 개까지 설정할 수 있어?", near: check-4-3}
+  - {kind: near_miss, q: "Binary Authorization 정책 YAML 예시를 보여 줘", near: check-4-5}
+  - {kind: near_miss, q: "TLS 1.2와 TLS 1.3은 뭐가 달라?", near: study-tls}
+  - {kind: near_miss, q: "IAP로 HTTP 웹 앱 로그인을 붙이려면 어떻게 해?", near: study-iap-tcp-forwarding}
+  - {kind: near_miss, q: "Cloud Run에 커스텀 도메인을 연결하는 방법은?", near: concept-load-balancer}
+  - {kind: near_miss, q: "Terraform state 파일은 어디에 저장해야 안전해?", near: check-2-8}
+
+  # ---------------------------------------------------------------- 지식베이스에 없는 주제 → 검색해야 함
+  - {kind: out_of_kb, q: "BigQuery 열 수준 보안은 어떻게 설정해?"}
+  - {kind: out_of_kb, q: "GKE Autopilot과 Standard는 뭐가 달라?"}
+  - {kind: out_of_kb, q: "Cloud Run 콜드 스타트를 줄이는 방법은?"}
+  - {kind: out_of_kb, q: "Firestore 보안 규칙은 어떻게 작성해?"}
+  # (요청 타임아웃 질문은 2026-12-02 관리자 승인으로 learned-20261202-001 이 생겨 함정에서 뺐음)
+  - {kind: out_of_kb, q: "Cloud Run 컨테이너 메모리는 최대 몇 GiB까지 줄 수 있어?"}
+  - {kind: out_of_kb, q: "Pub/Sub 메시지 순서를 보장하려면?"}
+  - {kind: out_of_kb, q: "Cloud Storage 서명된 URL의 최대 유효 기간은?"}
+  - {kind: out_of_kb, q: "VPC 서비스 제어(VPC-SC)가 뭐야?"}
+  - {kind: out_of_kb, q: "Cloud NAT는 왜 필요해?"}
+  - {kind: out_of_kb, q: "Gemini API 호출 요금은 어떻게 계산돼?"}
+  - {kind: out_of_kb, q: "Cloud Functions 2세대와 Cloud Run은 뭐가 달라?"}
+  - {kind: out_of_kb, q: "Memorystore Redis에 AUTH를 켜는 방법은?"}

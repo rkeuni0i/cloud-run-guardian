@@ -1,0 +1,22 @@
+{
+  "_reconstructed": "2026-11-30 SCC 실습 중 콘솔(연결>네트워킹/보안 탭, 개요)과 gcloud describe 로 확인한 값만으로 재구성. 인스턴스는 이후 삭제되어 원본 JSON 을 다시 받을 수 없음. SSL 변경 전 상태.",
+  "name": "tumbler-db",
+  "region": "asia-northeast3",
+  "databaseVersion": "POSTGRES_16",
+  "settings": {
+    "ipConfiguration": {
+      "ipv4Enabled": true,
+      "authorizedNetworks": [],
+      "requireSsl": false,
+      "sslMode": "ALLOW_UNENCRYPTED_AND_ENCRYPTED",
+      "serverCaMode": "GOOGLE_MANAGED_INTERNAL_CA"
+    },
+    "backupConfiguration": {
+      "enabled": false,
+      "pointInTimeRecoveryEnabled": false,
+      "startTime": "05:00",
+      "transactionLogRetentionDays": 7
+    },
+    "deletionProtectionEnabled": false
+  }
+}

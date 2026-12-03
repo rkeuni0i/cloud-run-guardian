@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>관리자 · Cloud Run Guardian</title>
+  <link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.6 7.5 9.5 4.3-.9 7.5-4.9 7.5-9.5V6L12 3z"/></svg>Cloud Run Guardian</a>
+    <nav><a href="/">점검 화면</a><a href="/admin" aria-current="page">관리자</a><a href="/account">내 정보</a></nav>
+  </header>
+  <main class="wrap wide">
+    <h1>관리자</h1>
+    <p class="lead">지식 후보를 검토해 지식베이스에 추가할지 정하고, 현재 지식베이스와 가입 확인 요청을 관리합니다.</p>
+    <div id="msg"></div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="overview" aria-selected="true" type="button">개요</button>
+      <button role="tab" data-tab="candidates" aria-selected="false" type="button">지식 후보 <span class="count" id="c-count">0</span></button>
+      <button role="tab" data-tab="kb" aria-selected="false" type="button">지식베이스 <span class="count" id="kb-count">0</span></button>
+      <button role="tab" data-tab="guardians" aria-selected="false" type="button">가입 확인 <span class="count" id="g-count">0</span></button>
+      <button role="tab" data-tab="audit" aria-selected="false" type="button">감사 기록</button>
+      <button role="tab" data-tab="users" aria-selected="false" type="button">회원 요청</button>
+    </div>
+    <section id="panel-overview"></section>
+    <section id="panel-candidates" class="hidden"></section>
+    <section id="panel-kb" class="hidden"></section>
+    <section id="panel-guardians" class="hidden"></section>
+    <section id="panel-audit" class="hidden"></section>
+    <section id="panel-users" class="hidden"></section>
+  </main>
+  <script src="/static/icons.js"></script>
+  <script src="/static/common.js"></script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

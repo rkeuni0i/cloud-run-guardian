@@ -1,0 +1,21 @@
+{
+  "_reconstructed": "2026-11-30 SSL 모드를 ENCRYPTED_ONLY 로 바꾼 직후 gcloud sql instances describe (ipConfiguration, backupConfiguration) 출력으로 재구성. 공개 IP·백업 문제는 그대로인 상태. 인스턴스는 이후 삭제됨.",
+  "name": "tumbler-db",
+  "region": "asia-northeast3",
+  "databaseVersion": "POSTGRES_16",
+  "settings": {
+    "ipConfiguration": {
+      "ipv4Enabled": true,
+      "authorizedNetworks": [],
+      "requireSsl": false,
+      "sslMode": "ENCRYPTED_ONLY",
+      "serverCaMode": "GOOGLE_MANAGED_INTERNAL_CA"
+    },
+    "backupConfiguration": {
+      "enabled": false,
+      "startTime": "05:00",
+      "transactionLogRetentionDays": 7
+    },
+    "deletionProtectionEnabled": false
+  }
+}

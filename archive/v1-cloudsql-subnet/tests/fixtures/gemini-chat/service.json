@@ -1,0 +1,127 @@
+{
+  "apiVersion": "serving.knative.dev/v1",
+  "kind": "Service",
+  "metadata": {
+    "annotations": {
+      "run.googleapis.com/build-enable-automatic-updates": "false",
+      "run.googleapis.com/build-id": "3f6cdb5b-fca5-4fff-83de-cf5768724092",
+      "run.googleapis.com/build-image-uri": "asia-northeast3-docker.pkg.dev/iceu-songpa04/cloud-run-source-deploy/gemini-chat",
+      "run.googleapis.com/build-name": "projects/1023774050723/locations/asia-northeast3/builds/3f6cdb5b-fca5-4fff-83de-cf5768724092",
+      "run.googleapis.com/build-source-location": "gs://run-sources-iceu-songpa04-asia-northeast3/services/gemini-chat/1791786972.370833-03edb97c5dae474eb70f539ddd5c1909.zip#1791786972686469",
+      "run.googleapis.com/client-name": "cloud-console",
+      "run.googleapis.com/ingress": "all",
+      "run.googleapis.com/ingress-status": "all",
+      "run.googleapis.com/maxScale": "100",
+      "run.googleapis.com/operation-id": "470e3b13-4387-41a1-ac17-2862f72886fd",
+      "run.googleapis.com/urls": "[\"https://gemini-chat-1023774050723.asia-northeast3.run.app\",\"https://gemini-chat-wnycjlk2da-du.a.run.app\"]",
+      "serving.knative.dev/creator": "student@example.com",
+      "serving.knative.dev/lastModifier": "student@example.com"
+    },
+    "creationTimestamp": "2026-10-12T06:36:52.158203Z",
+    "generation": 4,
+    "labels": {
+      "cloud.googleapis.com/location": "asia-northeast3",
+      "run.googleapis.com/satisfiesPzs": "true"
+    },
+    "name": "gemini-chat",
+    "namespace": "1023774050723",
+    "resourceVersion": "AAZhdtpr4xQ",
+    "selfLink": "/apis/serving.knative.dev/v1/namespaces/1023774050723/services/gemini-chat",
+    "uid": "7060dcda-14ab-4eba-ac03-927cdb216ef4"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "annotations": {
+          "run.googleapis.com/client-name": "gcloud",
+          "run.googleapis.com/client-version": "584.0.0",
+          "run.googleapis.com/startup-cpu-boost": "true"
+        },
+        "labels": {
+          "run.googleapis.com/startupProbeType": "Default"
+        },
+        "name": "gemini-chat-00002-lip"
+      },
+      "spec": {
+        "containerConcurrency": 80,
+        "containers": [
+          {
+            "env": [
+              {
+                "name": "GEMINI_API_KEY",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "1",
+                    "name": "GEMINI_API_KEY"
+                  }
+                }
+              }
+            ],
+            "image": "asia-northeast3-docker.pkg.dev/iceu-songpa04/cloud-run-source-deploy/gemini-chat@sha256:85a835ac1677d4a09efa3ec28869a4cbaae2987559518c8863653c30821f3604",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http1"
+              }
+            ],
+            "resources": {
+              "limits": {
+                "cpu": "1000m",
+                "memory": "512Mi"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 1,
+              "periodSeconds": 240,
+              "tcpSocket": {
+                "port": 8080
+              },
+              "timeoutSeconds": 240
+            }
+          }
+        ],
+        "serviceAccountName": "gemini-chat-runtime@iceu-songpa04.iam.gserviceaccount.com",
+        "timeoutSeconds": 300
+      }
+    },
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100
+      }
+    ]
+  },
+  "status": {
+    "address": {
+      "url": "https://gemini-chat-wnycjlk2da-du.a.run.app"
+    },
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-11-30T04:29:18.801870Z",
+        "status": "True",
+        "type": "Ready"
+      },
+      {
+        "lastTransitionTime": "2026-11-30T04:25:34.463017Z",
+        "status": "True",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2026-11-30T04:29:18.773910Z",
+        "status": "True",
+        "type": "RoutesReady"
+      }
+    ],
+    "latestCreatedRevisionName": "gemini-chat-00002-lip",
+    "latestReadyRevisionName": "gemini-chat-00002-lip",
+    "observedGeneration": 4,
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100,
+        "revisionName": "gemini-chat-00002-lip"
+      }
+    ],
+    "url": "https://gemini-chat-wnycjlk2da-du.a.run.app"
+  }
+}

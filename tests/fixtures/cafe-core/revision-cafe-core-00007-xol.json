@@ -1,0 +1,115 @@
+{
+  "apiVersion": "serving.knative.dev/v1",
+  "kind": "Revision",
+  "metadata": {
+    "annotations": {
+      "autoscaling.knative.dev/maxScale": "100",
+      "run.googleapis.com/client-name": "gcloud",
+      "run.googleapis.com/client-version": "584.0.0",
+      "run.googleapis.com/operation-id": "8832592f-adb8-4c80-a09c-7a740e32584d",
+      "run.googleapis.com/startup-cpu-boost": "true",
+      "serving.knative.dev/creator": "student@example.com"
+    },
+    "creationTimestamp": "2026-11-30T02:30:17.767288Z",
+    "generation": 1,
+    "labels": {
+      "cloud.googleapis.com/location": "asia-northeast3",
+      "run.googleapis.com/satisfiesPzs": "true",
+      "run.googleapis.com/startupProbeType": "Default",
+      "serving.knative.dev/configuration": "cafe-core",
+      "serving.knative.dev/configurationGeneration": "7",
+      "serving.knative.dev/route": "cafe-core",
+      "serving.knative.dev/service": "cafe-core",
+      "serving.knative.dev/serviceUid": "e62ee4f3-b498-4e1d-875c-5b6acb743c82"
+    },
+    "name": "cafe-core-00007-xol",
+    "namespace": "1023774050723",
+    "ownerReferences": [
+      {
+        "apiVersion": "serving.knative.dev/v1",
+        "blockOwnerDeletion": true,
+        "controller": true,
+        "kind": "Configuration",
+        "name": "cafe-core",
+        "uid": "b861edab-f072-4ca4-8400-6dc6fe7da0af"
+      }
+    ],
+    "resourceVersion": "AAZhdrADKNY",
+    "selfLink": "/apis/serving.knative.dev/v1/namespaces/1023774050723/revisions/cafe-core-00007-xol",
+    "uid": "4d051937-b10c-483e-ae95-76be432d7a66"
+  },
+  "spec": {
+    "containerConcurrency": 80,
+    "containers": [
+      {
+        "image": "gcr.io/iceu-songpa04/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
+        "name": "cafe-core-1",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
+        "resources": {
+          "limits": {
+            "cpu": "1000m",
+            "memory": "512Mi"
+          }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
+        }
+      }
+    ],
+    "serviceAccountName": "cafe-core-runtime@iceu-songpa04.iam.gserviceaccount.com",
+    "timeoutSeconds": 300
+  },
+  "status": {
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-11-30T04:17:25.943986Z",
+        "message": "Updating revision scaling succeeded.",
+        "status": "True",
+        "type": "Ready"
+      },
+      {
+        "lastTransitionTime": "2026-11-30T02:30:23.731860Z",
+        "severity": "Info",
+        "status": "True",
+        "type": "Active"
+      },
+      {
+        "lastTransitionTime": "2026-11-30T02:30:23.592509Z",
+        "message": "Containers became healthy.",
+        "status": "True",
+        "type": "ContainerHealthy"
+      },
+      {
+        "lastTransitionTime": "2026-11-30T02:30:20.455924Z",
+        "message": "Container image import completed.",
+        "status": "True",
+        "type": "ContainerReady"
+      },
+      {
+        "lastTransitionTime": "2026-11-30T02:30:23.009699Z",
+        "message": "Provisioning imported containers completed in 2.57s. Checking container health. This will wait for up to 4m for the configured startup probe, including an initial delay of 0s.",
+        "status": "True",
+        "type": "ResourcesAvailable"
+      }
+    ],
+    "containerStatuses": [
+      {
+        "imageDigest": "gcr.io/iceu-songpa04/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
+        "name": "cafe-core-1"
+      }
+    ],
+    "imageDigest": "gcr.io/iceu-songpa04/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
+    "logUrl": "https://console.cloud.google.com/logs/viewer?project=iceu-songpa04&resource=cloud_run_revision/service_name/cafe-core/revision_name/cafe-core-00007-xol&advancedFilter=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22cafe-core%22%0Aresource.labels.revision_name%3D%22cafe-core-00007-xol%22",
+    "observedGeneration": 1
+  }
+}

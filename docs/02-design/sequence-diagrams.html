@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardian 시퀀스 다이어그램 가이드</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.12);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .nav-item.active .nav-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .sidebar-box {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .sidebar-box strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* Main */
+    .main {
+      padding: 32px 40px 64px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Section Card */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 22px 26px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--primary);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .summary-box {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .summary-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .summary-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .summary-box li {
+      margin-bottom: 4px;
+    }
+
+    .highlight-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.87rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(15, 118, 110, 0.2);
+    }
+
+    .highlight-note.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: rgba(180, 83, 9, 0.2);
+    }
+
+    .highlight-note.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(185, 28, 28, 0.2);
+    }
+
+    .diagram-stage {
+      padding: 20px 24px;
+      overflow-x: auto;
+      background: var(--surface);
+    }
+
+    .mermaid-wrap {
+      min-width: 680px;
+      display: flex;
+      justify-content: center;
+      transition: transform 0.15s ease;
+      transform-origin: top center;
+    }
+
+    .mermaid-wrap svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .raw-code {
+      display: none;
+      margin: 0;
+      padding: 16px 24px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+    }
+
+    .raw-code.open {
+      display: block;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main {
+        padding: 20px 16px 48px;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div>
+          <div class="brand-title">Guardian 아키텍처</div>
+          <div class="brand-sub">시퀀스 다이어그램 (2026-12-02)</div>
+        </div>
+        <button class="theme-btn" id="themeToggle" type="button">🌙 다크</button>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <a class="nav-item active" href="#sec-1"><span class="nav-num">1</span>Google 로그인과 가입</a>
+        <a class="nav-item" href="#sec-2"><span class="nav-num">2</span>프로젝트 분석 (규칙 엔진)</a>
+        <a class="nav-item" href="#sec-3"><span class="nav-num">3</span>5대 위험 점검 (에이전트 ×5)</a>
+        <a class="nav-item" href="#sec-4"><span class="nav-num">4</span>변경 요청 → 승인 → 실행</a>
+        <a class="nav-item" href="#sec-5"><span class="nav-num">5</span>질문 → 지식베이스 / 검색</a>
+        <a class="nav-item" href="#sec-6"><span class="nav-num">6</span>탈퇴 (실제 파기)</a>
+      </nav>
+
+      <div class="sidebar-box">
+        <strong>읽는 팁</strong>
+        실선 화살표(<code>-&gt;&gt;</code>)는 요청/호출, 점선 화살표(<code>--&gt;&gt;</code>)는 응답/반환을 뜻합니다.<br /><br />
+        <code>alt</code>는 조건 분기, <code>par</code>는 동시(병렬) 실행 블록입니다.
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <h1>Guardian 실제 코드 흐름 시퀀스 다이어그램</h1>
+        <p>
+          2026-12-02 기준 실제 코드 동작을 6가지 핵심 시나리오로 정리한 시각 가이드입니다.
+          각 다이어그램 상단의 <strong>핵심 요약</strong>과 <strong>보안/설계 포인트</strong>를 먼저 읽고 흐름을 따라가면 이해가 쉽습니다.
+        </p>
+        <div class="legend">
+          <span class="pill">👤 사용자 / 관리자</span>
+          <span class="pill">🌐 브라우저</span>
+          <span class="pill">🛡️ Guardian 웹 서버</span>
+          <span class="pill">🤖 에이전트 (관리자·권한변경·지식)</span>
+          <span class="pill">☁️ Google OAuth / Cloud</span>
+        </div>
+      </section>
+
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" data-filter="all" type="button">전체 보기 (6)</button>
+        <button class="filter-btn" data-filter="auth" type="button">인증·탈퇴 (1, 6)</button>
+        <button class="filter-btn" data-filter="analysis" type="button">분석·점검 (2, 3)</button>
+        <button class="filter-btn" data-filter="action" type="button">변경·지식 (4, 5)</button>
+      </div>
+
+      <div id="sectionsContainer"></div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    const DIAGRAMS = [
+      {
+        id: "sec-1",
+        num: 1,
+        category: "auth",
+        title: "Google 로그인과 가입",
+        what: "사용자가 Google 계정으로 로그인하고, 처음 방문한 경우 약관 동의 및 연령 확인을 거쳐 세션을 발급받는 흐름입니다.",
+        points: [
+          "PKCE(verifier) + state + nonce로 OAuth 가로채기·위조 방지 (10분 유효)",
+          "읽기 전용(Read-Only) 권한 범위만 요청하고 필수 범위 충족 여부를 서버가 재검증",
+          "최초 로그인 시 가입 티켓 쿠키로 /signup 이동, 만 14세 미만은 법정대리인 승인 대기(pending) 처리",
+          "이메일 원문 대신 HMAC 가명 번호 계산, 세션은 HttpOnly 쿠키(guardian_sid_{포트})로 발급"
+        ],
+        noteType: "info",
+        note: "핵심 보안: Google이 돌려준 id_token의 서명·발급자·대상·nonce·email_verified를 모두 검증한 뒤에만 세션을 만듭니다.",
+        code: `sequenceDiagram
+  autonumber
+  actor U as 사용자
+  participant B as 브라우저
+  participant S as guardian 서버
+  participant G as Google OAuth
+  U->>B: [Google로 로그인]
+  B->>S: GET /auth/google
+  S->>S: state · nonce · PKCE verifier 생성 (Pending, 10분)
+  S-->>B: 303 → Google 동의 화면 (읽기 전용 범위)
+  B->>G: 계정 선택 · 동의
+  G-->>B: 303 → /auth/callback?state&code
+  B->>S: GET /auth/callback
+  S->>G: code + verifier → 토큰 교환
+  G-->>S: access_token · id_token
+  S->>S: id_token 검증 (서명·발급자·대상·nonce·email_verified)<br/>필수 범위 확인 · HMAC 가명 번호 계산
+  alt 처음 로그인
+    S-->>B: 303 /signup (가입 티켓 쿠키)
+    U->>B: 필수 동의 · 나이 선택
+    B->>S: POST /api/signup (CSRF)
+    alt 만 14세 미만
+      S->>S: status = pending (법정대리인 정보 저장)
+    end
+  end
+  S->>S: 새 세션 ID 발급 (HttpOnly, guardian_sid_{포트})
+  S-->>B: 303 / (점검 화면)`
+      },
+      {
+        id: "sec-2",
+        num: 2,
+        category: "analysis",
+        title: "프로젝트 분석 (규칙 엔진)",
+        what: "사용자가 선택한 GCP 프로젝트/서비스의 Cloud Run 설정을 병렬로 조회해 5개 보안 규칙으로 100점 만점 점수를 계산합니다.",
+        points: [
+          "세션에서 Principal을 꺼내 사용자가 실제로 접근 가능한 프로젝트인지 먼저 검증",
+          "사용자 토큰 기반 gcloud로 describe / get-iam-policy를 서비스별 최대 8개 병렬 실행",
+          "LLM 없이 결정적 코드 규칙 5개로 판정 → 5개 점수 영역을 100점으로 환산해 그래프 반환"
+        ],
+        noteType: "info",
+        note: "핵심 설계: 빠른 규칙 엔진 단계로, AI 호출 없이 gcloud JSON을 직접 파싱해 일관된 점수와 analysis_id를 생성합니다.",
+        code: `sequenceDiagram
+  autonumber
+  actor U as 사용자
+  participant B as 브라우저
+  participant S as 웹 서버
+  participant T as gcloud (사용자 토큰)
+  U->>B: 프로젝트·서비스 선택 → [분석]
+  B->>S: POST /api/analyze/project {project, service?, public}
+  S->>S: 세션 → Principal · 접근 가능 프로젝트인지 확인
+  par 서비스별 병렬 (최대 8개)
+    S->>T: run services describe
+    S->>T: run services get-iam-policy
+  end
+  T-->>S: 설정 JSON
+  S->>S: 규칙 5개 판정 → 점수 영역 5개 → 100점 환산
+  S-->>B: 그래프 · 점수 · 서비스 요약 (analysis_id)
+  B->>U: 점수 영역 그래프, 경과 시간 표시`
+      },
+      {
+        id: "sec-3",
+        num: 3,
+        category: "analysis",
+        title: "5대 위험 점검 (관리자 → 위험 담당 ×5)",
+        what: "사용자가 '5대 위험 전체 점검'을 요청하면, 관리자 에이전트가 12개 자원 섹션을 수집한 뒤 5명의 위험 담당 에이전트에게 병렬로 점검을 위임합니다.",
+        points: [
+          "SSE(Server-Sent Events) 스트리밍으로 수집 진행률(n/12)을 브라우저에 실시간 전송",
+          "자원 수집(collect_inventory)은 12개 섹션을 병렬 조회하며 3분 캐시 활용",
+          "Send 병렬 팬아웃: 5개 위험 담당 에이전트가 각각 코드 기반 점검 툴을 모두 실행한 후 Gemini로 해석·우선순위 사유 작성",
+          "관리자 에이전트가 결과를 통합해 중복 제거·영역 간 연관 분석·P0~P2 등급 및 점수 산출"
+        ],
+        noteType: "info",
+        note: "역할 분리: 위험 여부 판정(코드 툴)과 맥락 해석·요약(Gemini LLM)을 분리해 환각 없이 정확한 진단과 이해하기 쉬운 설명을 동시에 제공합니다.",
+        code: `sequenceDiagram
+  autonumber
+  participant B as 브라우저
+  participant SUP as 관리자 에이전트
+  participant INV as collect_inventory
+  participant R as 위험 담당 ×5
+  participant L as Gemini
+  B->>SUP: POST /api/agent/run "5대 위험 전체 점검해 줘" (SSE)
+  SUP->>SUP: 요청 해석 (코드 규칙 + LLM)
+  SUP->>INV: 자원 수집 (섹션 12개 병렬, 3분 캐시)
+  INV-->>B: progress 이벤트 (수집 n/12)
+  par Send 병렬
+    SUP->>R: Task(영역, 항목, 자원)
+    R->>R: 자기 영역 점검 툴 모두 실행 (코드)
+    R->>L: 결과 해석 · 우선순위 조정 사유
+    R-->>SUP: Review (판정·요약·추천 초안)
+  end
+  SUP->>SUP: 통합: 중복 제거 · 영역 간 연관 · P0~P2 · 점수
+  SUP-->>B: result 이벤트 → 5대 위험 그래프`
+      },
+      {
+        id: "sec-4",
+        num: 4,
+        category: "action",
+        title: "변경 요청 → 승인 → 실행 (권한변경 에이전트)",
+        what: "보안 위반 항목을 고치기 위해 변경 요청(CR)을 만들고, 영향도를 확인한 사용자의 명시적 승인 후에만 실제 GCP 리소스를 수정·검증하는 안전 흐름입니다.",
+        points: [
+          "intake → 정책 검사(코드) → 영향 미리보기 → 보안 검토를 거쳐 approval_gate에서 interrupt()로 일시 정지",
+          "승인 시 최근 30분 내 로그인 여부, 승인자 IAM 역할, spec_hash·impact_ack, CSRF를 모두 검증",
+          "실제 실행 전 freshness_check(etag·리비전)로 그사이 설정이 바뀌지 않았는지 확인",
+          "GcloudExecutor가 허용 명령·금지 플래그를 검사하고 서비스 계정 가장(--impersonate-service-account)으로 실행",
+          "실행 후 verifier가 같은 점검을 재실행해 위반 해소를 확인하며, 실패 시 미리 보여준 롤백 단계만 수행"
+        ],
+        noteType: "warn",
+        note: "Human-in-the-Loop 안전장치: 에이전트가 임의로 인프라를 바꾸지 못하며, 모든 상태 변경은 해시 체인 감사 기록(SQLite)으로 남습니다.",
+        code: `sequenceDiagram
+  autonumber
+  actor U as 사용자(요청자=승인자)
+  participant B as 브라우저
+  participant SUP as 관리자 에이전트
+  participant CR as 권한변경 에이전트 (CR별 thread)
+  participant DB as SQLite
+  participant X as GcloudExecutor
+  participant GCP as Google Cloud
+  U->>B: 위반 노드 [개선 요청 만들기] / "1-5 고쳐 줘"
+  B->>SUP: POST /api/agent/run
+  SUP->>SUP: 개선 의사 코드 규칙 확인
+  SUP->>CR: submit (requester = 로그인 회원)
+  CR->>CR: intake → policy_check(코드) → impact_preview → security_review
+  CR->>DB: 상태·감사 기록 (해시 체인)
+  CR-->>CR: approval_gate: interrupt() — 승인 대기
+  SUP-->>B: "변경 요청 1건 · 승인 대기"
+  U->>B: [변경 요청] 탭 → 상세 (바뀔 내용·영향·되돌리기)
+  U->>B: 영향 확인 체크 (+ 사유) → [승인하고 실제로 실행]
+  B->>CR: POST /api/changes/{id}/decision {spec_hash, impact_ack} (CSRF)
+  CR->>CR: 최근 30분 로그인? 승인자 역할 확인 (get-iam-policy)
+  CR->>CR: Command(resume) → freshness_check (etag·리비전)
+  alt 실제 실행 켜짐 + 허용 종류
+    CR->>X: 승인된 단계 명령
+    X->>X: 허용 명령·금지 플래그 검사, 가장 플래그 강제
+    X->>GCP: gcloud … --impersonate-service-account=guardian-executor@…
+    CR->>CR: verifier: 같은 점검 재실행 (지문 변경 + 위반 해소)
+    alt 실패
+      CR->>X: 승인 때 보여 준 롤백 단계만
+    end
+  else 드라이런 / 계획·명령만
+    CR->>CR: 명령만 생성 (실행 안 함)
+  end
+  CR->>DB: record_audit
+  CR-->>B: events (SSE) → 결과 카드`
+      },
+      {
+        id: "sec-5",
+        num: 5,
+        category: "action",
+        title: "질문 → 지식베이스 / 검색 → 관리자 승인",
+        what: "보안 질문이 들어오면 먼저 검증된 지식베이스(TF-IDF)에서 답을 찾고, 없을 때만 내부 정보를 마스킹한 뒤 Gemini 검색 답변을 제공·학습 후보로 저장합니다.",
+        points: [
+          "TF-IDF 유사도 검색 상위 3개 중 점수 ≥ 0.17이면 Gemini로 질문 적합성 확인",
+          "적합 시 검증된 원문을 그대로 반환하고 '지식베이스 · 항목 · 버전' 배지 표시",
+          "미달/부적합 시 프로젝트 ID·서비스명·이메일·IP 등 내부 정보를 제거한 뒤 Gemini 검색 그라운딩으로 답변",
+          "검색 기반 답변은 '미검증 · AI 생성' 표시와 함께 DB 지식 후보로 누적 저장",
+          "관리자가 /admin에서 후보를 편집·검증 후 승인(최근 30분 로그인, CSRF)하면 entries/learned/*.md로 편입 및 인덱스 갱신"
+        ],
+        noteType: "info",
+        note: "환각 차단 & 정보 유출 방지: 검증된 지식은 원문 그대로 답하고, 외부 검색 시에는 내부 식별자를 먼저 제거합니다.",
+        code: `sequenceDiagram
+  autonumber
+  actor U as 사용자
+  actor A as 관리자
+  participant QA as 지식 답변 에이전트
+  participant KB as 지식베이스 (TF-IDF)
+  participant L as Gemini (+ 검색)
+  participant DB as SQLite
+  U->>QA: POST /api/qa/ask "TLS가 뭐야?"
+  QA->>KB: 유사도 검색 상위 3개
+  alt 점수 ≥ 0.17
+    QA->>L: 적합성 확인
+  end
+  alt 적합
+    QA->>DB: 사용 횟수 +1
+    QA-->>U: 승인 원문 + 배지 "지식베이스 · 항목 · 버전"
+  else 부적합 / 점수 미달
+    QA->>QA: 내부 정보 제거 (프로젝트 ID·서비스·이메일·IP)
+    QA->>L: 검색 grounding 답변
+    QA->>DB: 지식 후보 저장 (비슷하면 합치고 횟수 +1)
+    QA-->>U: "검색 기반 · 미검증 · AI 생성" + 출처
+  end
+  A->>DB: /admin 지식 후보 → 편집 → 미리보기 → 검증
+  A->>QA: 승인 (최근 30분 로그인, CSRF)
+  QA->>KB: entries/learned/*.md 생성 → 인덱스 갱신`
+      },
+      {
+        id: "sec-6",
+        num: 6,
+        category: "auth",
+        title: "탈퇴 (실제 파기)",
+        what: "사용자가 탈퇴를 확정하면 DB 레코드·LangGraph 스레드·서버 메모리·OAuth 토큰·브라우저 저장소까지 남김없이 파기하는 흐름입니다.",
+        points: [
+          "변경 요청·승인 이력 및 LangGraph thread(delete_thread) 삭제, 지식 후보의 요청자 정보 제거",
+          "감사 기록은 무결성 해시 체인을 깨지 않기 위해 내용만 NULL 처리하고 erased_at + 'erased' 선언 행 추가",
+          "users 테이블 삭제 후 SQLite secure_delete 및 WAL checkpoint로 디스크 잔여 데이터 제거",
+          "서버 메모리(분석 결과·대화 기억·세션) 삭제 + Google OAuth 토큰 철회(revoke)",
+          "응답 헤더 Clear-Site-Data로 브라우저 쿠키·저장소·캐시까지 일괄 정리"
+        ],
+        noteType: "danger",
+        note: "개인정보 파기와 감사 무결성의 양립: 개인 식별 내용은 완전히 지우면서(NULL + secure_delete) 감사 로그의 해시 체인 검증 가능성은 유지합니다.",
+        code: `sequenceDiagram
+  autonumber
+  actor U as 사용자
+  participant S as 웹 서버
+  participant DB as SQLite
+  participant G as Google OAuth
+  U->>S: DELETE /api/me {confirm: "탈퇴"} (CSRF)
+  S->>DB: 변경 요청·승인 DELETE + LangGraph thread delete_thread
+  S->>DB: 지식 후보의 요청자 정보 삭제
+  S->>DB: 감사 기록: 내용 NULL + erased_at (해시는 유지) + "erased" 선언 행
+  S->>DB: users DELETE → secure_delete · WAL checkpoint
+  S->>S: 서버 메모리: 분석 결과 · 대화 기억 · 세션 삭제
+  S->>G: 토큰 철회 (revoke)
+  S-->>U: 200 + Clear-Site-Data (쿠키·저장소·캐시)`
+      }
+    ];
+
+    const container = document.getElementById("sectionsContainer");
+
+    function buildSections() {
+      container.innerHTML = "";
+      for (const item of DIAGRAMS) {
+        const card = document.createElement("section");
+        card.className = "diagram-card";
+        card.id = item.id;
+        card.dataset.category = item.category;
+
+        const noteClass =
+          item.noteType === "warn" ? "highlight-note warn" :
+          item.noteType === "danger" ? "highlight-note danger" :
+          "highlight-note";
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="card-top">
+              <h2 class="card-title">
+                <span class="badge-num">${item.num}</span>
+                <span>${item.title}</span>
+              </h2>
+              <div class="card-actions">
+                <button class="btn-sm" data-zoom="out" type="button">축소 -</button>
+                <button class="btn-sm" data-zoom="reset" type="button">100%</button>
+                <button class="btn-sm" data-zoom="in" type="button">확대 +</button>
+                <button class="btn-sm" data-toggle-code type="button">Mermaid 원문</button>
+              </div>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-box">
+                <h3>한눈에 보기</h3>
+                <p style="margin:0;">${item.what}</p>
+              </div>
+              <div class="summary-box">
+                <h3>주요 동작 포인트</h3>
+                <ul>${item.points.map(p => `<li>${p}</li>`).join("")}</ul>
+              </div>
+            </div>
+            <div class="${noteClass}">${item.note}</div>
+          </div>
+          <div class="diagram-stage">
+            <div class="mermaid-wrap" data-scale="1" id="wrap-${item.id}"></div>
+          </div>
+          <pre class="raw-code" id="code-${item.id}"></pre>
+        `;
+
+        card.querySelector(`#code-${item.id}`).textContent = item.code;
+        container.appendChild(card);
+      }
+    }
+
+    async function renderMermaidDiagrams() {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        securityLevel: "loose",
+        sequence: {
+          diagramMarginX: 28,
+          diagramMarginY: 16,
+          actorMargin: 45,
+          width: 140,
+          height: 50,
+          boxMargin: 10,
+          messageMargin: 36,
+          mirrorActors: true,
+          useMaxWidth: true
+        }
+      });
+
+      for (const item of DIAGRAMS) {
+        const wrap = document.getElementById(`wrap-${item.id}`);
+        if (!wrap) continue;
+        try {
+          const { svg } = await mermaid.render(`mmd-${item.id}-${Date.now()}`, item.code);
+          wrap.innerHTML = svg;
+        } catch (err) {
+          wrap.innerHTML = `<p style="color:var(--danger);">다이어그램 렌더링 오류: ${err.message}</p>`;
+        }
+      }
+    }
+
+    // Zoom & Raw code toggle
+    container.addEventListener("click", (e) => {
+      const card = e.target.closest(".diagram-card");
+      if (!card) return;
+
+      const zoomBtn = e.target.closest("[data-zoom]");
+      if (zoomBtn) {
+        const wrap = card.querySelector(".mermaid-wrap");
+        let scale = parseFloat(wrap.dataset.scale || "1");
+        const mode = zoomBtn.dataset.zoom;
+        if (mode === "in") scale = Math.min(1.6, +(scale + 0.15).toFixed(2));
+        else if (mode === "out") scale = Math.max(0.6, +(scale - 0.15).toFixed(2));
+        else scale = 1;
+        wrap.dataset.scale = String(scale);
+        wrap.style.transform = `scale(${scale})`;
+      }
+
+      if (e.target.closest("[data-toggle-code]")) {
+        const pre = card.querySelector(".raw-code");
+        pre.classList.toggle("open");
+      }
+    });
+
+    // Category filter
+    document.getElementById("filterBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.dataset.filter;
+      document.querySelectorAll(".diagram-card").forEach(card => {
+        card.style.display = (filter === "all" || card.dataset.category === filter) ? "block" : "none";
+      });
+    });
+
+    // Sidebar active state on scroll
+    const navLinks = document.querySelectorAll(".nav-item");
+    navLinks.forEach(link => {
+      link.addEventListener("click", () => {
+        navLinks.forEach(l => l.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
+
+    // Theme toggle
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", async () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      themeToggle.textContent = next === "dark" ? "☀️ 라이트" : "🌙 다크";
+      await renderMermaidDiagrams();
+    });
+
+    buildSections();
+    renderMermaidDiagrams();
+  </script>
+</body>
+</html>

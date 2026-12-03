@@ -1,0 +1,15 @@
+# ADR (Architecture Decision Record)
+
+중요한 기술 결정의 배경·대안·결과를 짧게 남깁니다. 새 결정은 다음 번호로 파일을 추가하고, 결정을 바꾸면 기존 ADR의 상태를 '대체됨 → ADR-XXXX'로 고칩니다.
+
+| 번호 | 결정 | 날짜 |
+|---|---|---|
+| [ADR-0001](0001-stategraph-supervisor.md) | 관리자 에이전트를 StateGraph로 직접 구성 | 2026-11-30 |
+| [ADR-0002](0002-code-runs-tools-llm-interprets.md) | 위험 담당은 코드가 점검 툴을 모두 실행하고 LLM은 해석만 | 2026-11-30 |
+| [ADR-0003](0003-tfidf-retrieval.md) | 지식 검색은 TF-IDF 글자 n-gram 유지 (하이브리드는 조건부) | 2026-12-02 |
+| [ADR-0004](0004-user-oauth-readonly.md) | 사용자 본인 Google 계정의 읽기 전용 권한으로 조회 | 2026-12-01 |
+| [ADR-0005](0005-executor-impersonation.md) | 변경은 전용 실행 계정(guardian-executor) 가장으로만 | 2026-12-02 |
+| [ADR-0006](0006-audit-hash-chain-v2.md) | 감사 기록 해시 체인 v2: 내용 해시와 체인 해시 분리 | 2026-12-01 |
+| [ADR-0007](0007-pseudonymous-user-id.md) | 회원은 HMAC 가명 번호로 식별, 이메일은 저장하지 않음 | 2026-12-01 |
+| [ADR-0008](0008-port-scoped-session-cookie.md) | 세션 쿠키 이름에 포트를 붙인다 | 2026-12-02 |
+| [ADR-0009](0009-rest-reader.md) | Google Cloud 조회는 gcloud 대신 REST로 직접 | 2026-12-02 |

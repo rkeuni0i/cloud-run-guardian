@@ -1,0 +1,125 @@
+{
+  "apiVersion": "serving.knative.dev/v1",
+  "kind": "Revision",
+  "metadata": {
+    "annotations": {
+      "run.googleapis.com/build-source-location": "{\"gemini-chat-1\":\"gs://run-sources-iceu-songpa04-asia-northeast3/services/gemini-chat/1791786972.370833-03edb97c5dae474eb70f539ddd5c1909.zip#1791786972686469\"}",
+      "run.googleapis.com/client-name": "gcloud",
+      "run.googleapis.com/client-version": "584.0.0",
+      "run.googleapis.com/operation-id": "5abfdedb-0b9a-41a3-9427-30e2a2b958e2",
+      "run.googleapis.com/startup-cpu-boost": "true",
+      "serving.knative.dev/creator": "student@example.com"
+    },
+    "creationTimestamp": "2026-10-12T06:36:52.453545Z",
+    "generation": 1,
+    "labels": {
+      "client.knative.dev/nonce": "rqgeqwedea",
+      "cloud.googleapis.com/location": "asia-northeast3",
+      "run.googleapis.com/satisfiesPzs": "true",
+      "run.googleapis.com/startupProbeType": "Default",
+      "serving.knative.dev/configuration": "gemini-chat",
+      "serving.knative.dev/configurationGeneration": "1",
+      "serving.knative.dev/service": "gemini-chat",
+      "serving.knative.dev/serviceUid": "7060dcda-14ab-4eba-ac03-927cdb216ef4"
+    },
+    "name": "gemini-chat-00001-8dj",
+    "namespace": "1023774050723",
+    "ownerReferences": [
+      {
+        "apiVersion": "serving.knative.dev/v1",
+        "blockOwnerDeletion": true,
+        "controller": true,
+        "kind": "Configuration",
+        "name": "gemini-chat",
+        "uid": "8a1d280e-8fd9-4671-895f-ba0e47ff6022"
+      }
+    ],
+    "resourceVersion": "AAZhdtmDdyM",
+    "selfLink": "/apis/serving.knative.dev/v1/namespaces/1023774050723/revisions/gemini-chat-00001-8dj",
+    "uid": "fedf4be5-aa61-4df9-be09-f3d9f2aec3ff"
+  },
+  "spec": {
+    "containerConcurrency": 80,
+    "containers": [
+      {
+        "env": [
+          {
+            "name": "GEMINI_API_KEY",
+            "value": "AQ.AFAKE-test-key-not-real-0000000000000000000000000"
+          }
+        ],
+        "image": "asia-northeast3-docker.pkg.dev/iceu-songpa04/cloud-run-source-deploy/gemini-chat@sha256:85a835ac1677d4a09efa3ec28869a4cbaae2987559518c8863653c30821f3604",
+        "name": "gemini-chat-1",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
+        "resources": {
+          "limits": {
+            "cpu": "1000m",
+            "memory": "512Mi"
+          }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
+        }
+      }
+    ],
+    "serviceAccountName": "1023774050723-compute@developer.gserviceaccount.com",
+    "timeoutSeconds": 300
+  },
+  "status": {
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-11-30T04:29:03.569380Z",
+        "message": "Deploying revision succeeded in 8.49s.",
+        "reason": "Retired",
+        "status": "True",
+        "type": "Ready"
+      },
+      {
+        "lastTransitionTime": "2026-11-30T04:29:03.569380Z",
+        "message": "Revision retired.",
+        "reason": "Retired",
+        "severity": "Info",
+        "status": "False",
+        "type": "Active"
+      },
+      {
+        "lastTransitionTime": "2026-10-12T06:37:00.908994Z",
+        "message": "Containers became healthy in 2.82s.",
+        "status": "True",
+        "type": "ContainerHealthy"
+      },
+      {
+        "lastTransitionTime": "2026-10-12T06:36:56.395368Z",
+        "message": "Container image import completed in 3.49s.",
+        "status": "True",
+        "type": "ContainerReady"
+      },
+      {
+        "lastTransitionTime": "2026-11-30T04:29:03.569380Z",
+        "message": "Revision retired.",
+        "reason": "Retired",
+        "status": "Unknown",
+        "type": "ResourcesAvailable"
+      }
+    ],
+    "containerStatuses": [
+      {
+        "imageDigest": "asia-northeast3-docker.pkg.dev/iceu-songpa04/cloud-run-source-deploy/gemini-chat@sha256:85a835ac1677d4a09efa3ec28869a4cbaae2987559518c8863653c30821f3604",
+        "name": "gemini-chat-1"
+      }
+    ],
+    "imageDigest": "asia-northeast3-docker.pkg.dev/iceu-songpa04/cloud-run-source-deploy/gemini-chat@sha256:85a835ac1677d4a09efa3ec28869a4cbaae2987559518c8863653c30821f3604",
+    "logUrl": "https://console.cloud.google.com/logs/viewer?project=iceu-songpa04&resource=cloud_run_revision/service_name/gemini-chat/revision_name/gemini-chat-00001-8dj&advancedFilter=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22gemini-chat%22%0Aresource.labels.revision_name%3D%22gemini-chat-00001-8dj%22",
+    "observedGeneration": 1
+  }
+}

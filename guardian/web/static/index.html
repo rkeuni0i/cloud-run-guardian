@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Cloud Run Guardian</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.2 5 13.4 12 15 7-1.6 12-7.8 12-15V7L16 2z"/><path class="tick" d="m10.5 16.2 3.7 3.7 7.3-7.6"/></svg>
+      <h1>Cloud Run Guardian</h1>
+    </div>
+
+    <div class="sources" role="group" aria-label="분석할 대상 선택">
+      <label class="field">
+        <span class="sr">프로젝트</span>
+        <select id="project-select" aria-label="Google Cloud 프로젝트 선택"><option>불러오는 중…</option></select>
+      </label>
+      <label class="field">
+        <span class="sr">서비스</span>
+        <select id="service-select" aria-label="분석할 Cloud Run 서비스 (전체 또는 하나)"><option value="">전체 서비스</option></select>
+      </label>
+      <button class="btn" id="analyze-project" type="button">분석</button>
+      <button class="btn" id="agent-btn" type="button" title="체크리스트 항목을 5개 위험 영역 담당 에이전트가 나눠 점검합니다 (조회만). 왼쪽에서 서비스를 고르면 그 서비스 관련 항목만 점검해요">5대 위험 점검</button>
+      <label class="btn ghost file-btn" for="folder-input" tabindex="0" title="gcloud 로 내보낸 설정 폴더 업로드 (클라우드 접속 없음)">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h6l2 2h9v10h-17z"/></svg>폴더</label>
+      <input id="folder-input" type="file" webkitdirectory directory multiple hidden>
+    </div>
+
+    <nav class="user-menu" id="user-menu" aria-label="사용자 메뉴"></nav>
+  </header>
+
+  <main class="layout">
+    <!-- ================= 그래프 ================= -->
+    <section class="graph-pane" aria-label="보안 취약점 그래프">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="보기 방식">
+          <button class="seg-btn active" id="view-category" type="button" aria-pressed="true" title="보안 성숙도 점수(100점)를 매기는 5개 영역: IAM 30 · 네트워크 25 · 데이터 20 · 공급망 15 · 가용성·감사 로깅 10점 (규칙 엔진 결과)">점수 영역</button>
+          <button class="seg-btn" id="view-service" type="button" aria-pressed="false">서비스별</button>
+          <button class="seg-btn" id="view-risk" type="button" aria-pressed="false" title="체크리스트 31개 항목을 5대 위험 담당 에이전트가 점검한 결과">5대 위험</button>
+        </div>
+        <button class="tool" id="zoom-in" type="button" aria-label="확대">＋</button>
+        <button class="tool" id="zoom-out" type="button" aria-label="축소">－</button>
+        <button class="tool" id="zoom-fit" type="button">화면 맞춤</button>
+        <label class="tool check"><input id="show-passed" type="checkbox"> 통과 항목 보기</label>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sev-dot CRITICAL"></i>CRITICAL</span>
+        <span><i class="sev-dot HIGH"></i>HIGH</span>
+        <span><i class="sev-dot MEDIUM"></i>MEDIUM</span>
+        <span><i class="sev-dot PASS"></i>통과</span>
+      </div>
+      <div class="svc-bar" id="svc-bar" role="group" aria-label="서비스 선택" hidden></div>
+      <svg id="graph" class="graph" role="tree" aria-label="보안 취약점 그래프"></svg>
+
+      <div class="empty" id="empty">
+        <h2>무엇을 점검할까요?</h2>
+        <ol>
+          <li><b>프로젝트 선택 → 분석</b>: 내 Google 권한으로 Cloud Run 설정을 조회해 규칙 5개로 점검합니다.</li>
+          <li><b>폴더</b>: gcloud 로 내보낸 서비스 YAML/JSON 폴더를 올립니다. 클라우드에 접속하지 않습니다.</li>
+          <li><b>5대 위험 점검</b>: 보안 체크리스트 항목을 5개 위험 영역으로 나눠 점검합니다.</li>
+        </ol>
+        <details>
+          <summary>설정 파일 내보내기 방법</summary>
+          <pre>gcloud run services describe 서비스 --region=리전 --format=export &gt; 서비스.yaml
+gcloud run services get-iam-policy 서비스 --region=리전 --format=json &gt; 서비스-iam.json</pre>
+          <p>IAM 파일 이름에 서비스 이름을 넣거나, 서비스별 폴더에 두 파일을 함께 넣어 주세요. IAM 파일이 없으면 '누구나 호출 가능' 규칙은 판정하지 않습니다.</p>
+        </details>
+      </div>
+      <div class="loading" id="loading" hidden><span class="spinner"></span><span id="loading-text">분석 중…</span></div>
+    </section>
+
+    <!-- ================= 상세 / 챗봇 ================= -->
+    <aside class="side" aria-label="상세 정보와 챗봇">
+      <div class="side-resizer" id="side-resizer" role="separator" aria-orientation="vertical" tabindex="0"
+           aria-label="사이드바 너비 조절 (끌거나 좌우 화살표)"></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tab-detail" role="tab" aria-selected="true" aria-controls="panel-detail" type="button">상세</button>
+        <button class="tab" id="tab-chat" role="tab" aria-selected="false" aria-controls="panel-chat" type="button">챗봇</button>
+        <button class="tab" id="tab-changes" role="tab" aria-selected="false" aria-controls="panel-changes" type="button">변경 요청 <span class="count" id="cr-count" hidden></span></button>
+        <div class="side-tools" aria-label="보기 설정">
+          <button type="button" id="font-down" title="글자 작게" aria-label="글자 작게">가-</button>
+          <button type="button" id="font-up" title="글자 크게" aria-label="글자 크게">가+</button>
+          <button type="button" id="side-wide" title="사이드바 넓게/좁게" aria-label="사이드바 넓게 또는 좁게">⇔</button>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-detail" role="tabpanel">
+        <div class="detail" id="detail">
+          <p class="hint">분석을 시작하면 전체 점수와 영역별 결과가 여기에 나와요. 그래프의 노드를 누르면 그 취약점의 <b>예상 위험</b>과 <b>개선 방향</b>을 보여 드립니다.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-chat" role="tabpanel" hidden>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <div class="composer">
+          <div class="focus-bar" id="focus-bar" hidden>
+            <span id="focus-text"></span>
+            <button type="button" class="x" id="focus-clear" aria-label="선택 해제">×</button>
+          </div>
+          <div class="chips" id="chips"></div>
+          <form id="chat-form" autocomplete="off">
+            <input id="chat-input" maxlength="500" placeholder="예: 어떻게 고쳐? · cafe-core 점검해줘 · IAM-02가 뭐야?" aria-label="챗봇에게 질문">
+            <button id="chat-send" type="submit" title="보내기" aria-label="보내기"></button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-changes" role="tabpanel" hidden>
+        <div class="kb-pane">
+          <p class="hint">권한변경 에이전트가 검토한 내 변경 요청입니다. 바뀔 내용·영향·되돌리는 방법을 보고 직접 승인합니다. 승인하면 실행 전용 계정으로 실제로 바꾸고 재점검합니다 (자동 실행이 안 되는 종류는 명령만 만듭니다).</p>
+          <div class="seg" role="group" aria-label="요청 상태" id="cr-filter">
+            <button class="seg-btn active" type="button" data-group="pending" aria-pressed="true">승인 대기</button>
+            <button class="seg-btn" type="button" data-group="in_progress" aria-pressed="false">진행 중</button>
+            <button class="seg-btn" type="button" data-group="done" aria-pressed="false">완료</button>
+            <button class="seg-btn" type="button" data-group="closed" aria-pressed="false">거절·보류</button>
+          </div>
+          <div class="list" id="cr-list"></div>
+          <div id="cr-detail"></div>
+        </div>
+      </div>
+
+      <p class="note"><span id="status-line">조회만 함</span><span class="note-links"><a href="/privacy">개인정보 처리방침</a><a href="/terms">이용약관</a></span></p>
+    </aside>
+  </main>
+
+  <script src="/static/icons.js"></script>
+  <script src="/static/graph.js"></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/kb.js"></script>
+  <script src="/static/agent.js"></script>
+  <script src="/static/changes.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+# 테스트 + 지식베이스 검증 — push · PR 마다 실행
+# 클라우드 접속이 없다 (가짜 gcloud · 가짜 HTTP · 가짜 LLM). 비밀 값도 쓰지 않는다.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 테스트 (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.10: 지금 개발 환경 · 3.12: 올릴 버전 미리 확인 (gcloud 가 3.10 지원 종료 경고)
+        python: ["3.10", "3.12"]
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: 패키지 설치
+        run: pip install -r requirements-dev.txt
+
+      - name: 지식베이스 검증 (형식·연결·내부 정보)
+        run: python -m guardian kb validate
+
+      - name: 테스트
+        env:
+          GUARDIAN_DB: ${{ runner.temp }}/guardian-ci.db    # 테스트가 저장소 안 data/ 에 쓰지 않게
+        run: python -m pytest -q

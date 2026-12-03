@@ -123,7 +123,7 @@
 저장소: https://github.com/rkeuni0i/cloud-run-guardian
 
 ### 바로 할 수 있는 것
-1. **CI** — `.github` 에는 PR 템플릿만 있음. GitHub Actions 로 `python -m pytest -q`(클라우드 접속 없음, 약 30초) + `python -m guardian kb validate`.
+1. ~~**CI**~~ (완료 2026-12-03) — `.github/workflows/ci.yml`: push·PR 마다 `kb validate` + `pytest`, Python 3.10·3.12.
 2. **사이드바 진행 상황 표시** — `/api/agent/run` 은 SSE 로 단계를 보여 주지만 `/api/chat` 은 끝날 때까지 "생각하는 중…"만 보임. 지식베이스에 없는 질문은 적합성 확인 → 웹 검색 → 정리로 수십 초 걸림 ("검색 중 → 정리 중" 표시). [멈춤]은 브라우저만 멈추고 서버 처리는 계속돼 지식 후보가 생기니, 화면에 알려 주거나 서버 처리도 취소.
 3. **LLM 호출 수·토큰 기록** — 전체 점검·변경 요청·질문마다 호출 수와 토큰을 남겨 비용 지표(점검 1회 ≈ 8회) 측정. 지금은 `ping` 에서만 `usageMetadata` 를 읽음.
 4. **관리자 배분 결정 감사 기록** + `/api/audit` 파일 내보내기.

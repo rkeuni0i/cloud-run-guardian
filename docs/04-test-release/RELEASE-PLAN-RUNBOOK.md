@@ -10,7 +10,7 @@
 
 ## 1. 배포 전 확인
 
-- [ ] `python -m pytest -q` 전부 통과 (294개)
+- [ ] `python -m pytest -q` 전부 통과 (294개) — 또는 GitHub 의 CI 가 초록색인지 확인
 - [ ] `python -m guardian kb validate` 통과
 - [ ] `python -m guardian llm-check --project iceu-songpa04` 성공 (Vertex AI 연결)
 - [ ] `data/guardian.db` 백업 (아래 2절)

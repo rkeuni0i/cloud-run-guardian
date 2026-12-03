@@ -1,5 +1,7 @@
 # Cloud Run Guardian
 
+[![CI](https://github.com/rkeuni0i/cloud-run-guardian/actions/workflows/ci.yml/badge.svg)](https://github.com/rkeuni0i/cloud-run-guardian/actions/workflows/ci.yml)
+
 Cloud Run 프로젝트의 보안 설정을 점검해 100점 점수와 해결 방법을 보여 주고, **사람이 승인한 변경만** 안전하게 실행하는 LangGraph 보안 에이전트입니다.
 관리자 에이전트 아래에 5대 위험 담당 에이전트 5개 · 권한변경 에이전트 · 지식 답변 에이전트가 있습니다.
 

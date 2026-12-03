@@ -3,6 +3,7 @@
 Cloud Run 프로젝트의 보안 설정을 점검해 100점 점수와 해결 방법을 보여 주고, **사람이 승인한 변경만** 안전하게 실행하는 LangGraph 보안 에이전트입니다.
 관리자 에이전트 아래에 5대 위험 담당 에이전트 5개 · 권한변경 에이전트 · 지식 답변 에이전트가 있습니다.
 
+- **GitHub 저장소: [rkeuni0i/cloud-run-guardian](https://github.com/rkeuni0i/cloud-run-guardian)**
 - 기획안: `../클라우드보안에이전트기획/langgraph-security-agent-plan.html` (3차 · 2026-12-02 구현 반영)
 - **개발 문서 모음: [docs/README.md](docs/README.md)** — PRD · 요구사항 · 설계 · API · ERD · ADR · 테스트 · 배포 · 운영
 - 현재 상태 (2026-12-02): Phase 0~4 완료, Phase 5(실제 실행) 기본 켜짐 · 실행 계정 가장 권한 부여됨(48시간 조건, 12-04 11:02 만료) · 조회는 REST 직접 호출 · 테스트 287개 통과
@@ -11,6 +12,8 @@ Cloud Run 프로젝트의 보안 설정을 점검해 100점 점수와 해결 방
 ## 빠른 시작
 
 ```powershell
+git clone https://github.com/rkeuni0i/cloud-run-guardian.git
+cd cloud-run-guardian
 pip install -r requirements.txt            # 아래 '필요 패키지' 참고
 python -m pytest -q                        # 테스트 (클라우드 접속 없음)
 gcloud auth login                          # 서버 운영자 계정 (LLM 호출·실행 계정 가장용)

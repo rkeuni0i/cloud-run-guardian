@@ -77,7 +77,7 @@ flowchart TB
 | LLM | Vertex AI Gemini (`gemini-3.8-flash`), Google 검색 grounding · API 키 없이 gcloud 토큰 |
 | 점검 | Google Cloud REST API 직접 조회 (읽기 전용), 체크리스트 31개 · 규칙 엔진 5개 |
 | 웹 | FastAPI · SSE 진행 표시 · Google OAuth(OIDC) · CSRF · 사용자별 데이터 분리 |
-| 품질 | pytest 297개 (가짜 gcloud · 가짜 HTTP · 가짜 LLM, 클라우드 접속 없음) · GitHub Actions |
+| 품질 | pytest 303개 (가짜 gcloud · 가짜 HTTP · 가짜 LLM, 클라우드 접속 없음) · GitHub Actions |
 
 ## 결과
 
@@ -87,7 +87,7 @@ flowchart TB
 | 지식 답변 정확도 | 평가 질문 87개 중 지식베이스로 답할 질문 **64/64 (100%)**, 함정 질문 오답 **0/23 (0%)** — 실제 Gemini, 3차 측정 ([기록](docs/04-test-release/TEST-CASES.md)) |
 | 수집 속도 | gcloud CLI → REST 직접 호출로 전체 자원 수집 **41.7초 → 6.6초** ([ADR-0009](docs/03-development/adr/0009-rest-reader.md)) |
 | 실제 실행 | 방화벽 규칙 로깅 켜기 · 보안 API 사용 설정을 승인 → 실행 → 재점검까지 실제 프로젝트에서 확인 |
-| 테스트 | **297개**, push · PR마다 CI (Python 3.10 · 3.12) |
+| 테스트 | **303개**, push · PR마다 CI (Python 3.10 · 3.12) |
 
 ## 1분 데모 (클라우드 계정 없이)
 
@@ -104,6 +104,12 @@ python -m guardian web --project demo-project --no-llm --dry-run --port 8765
 # → http://127.0.0.1:8765 챗봇에 "5대 위험 데모 점검해 줘"
 ```
 
+공개 데모 모드(가짜 데이터 · LLM 없음 · 실제 변경 없음, 방문자별 분리)를 Cloud Run 에 올리는 구성은 [deploy/README.md](deploy/README.md)에 있습니다 (Dockerfile · Terraform · GitHub Actions OIDC 배포).
+
+```bash
+python -m guardian web --demo-only --port 8765                 # 공개 데모 모드를 로컬에서
+```
+
 실제 프로젝트 점검, 로그인 모드, 실제 실행 설정은 [사용 설명서](docs/USAGE.md)와 [배포 런북](docs/04-test-release/RELEASE-PLAN-RUNBOOK.md)을 보세요.
 
 ## 문서
@@ -112,15 +118,15 @@ python -m guardian web --project demo-project --no-llm --dry-run --port 8765
 |---|---|
 | 기획 | [PRD](docs/01-planning/PRD.md) · [요구사항(SRS)](docs/01-planning/SRS.md) · [WBS](docs/01-planning/WBS.md) |
 | 설계 | [기술 설계서](docs/02-design/TDD.md) · [아키텍처](docs/02-design/architecture.md) · [시퀀스](docs/02-design/sequence-diagrams.md) · [API (47개 동작)](docs/02-design/API.md) · [ERD](docs/02-design/ERD.md) |
-| 결정 기록 | [ADR 9건](docs/03-development/adr/README.md) — 왜 이렇게 만들었는지 |
-| 테스트·배포 | [테스트 케이스](docs/04-test-release/TEST-CASES.md) · [배포 런북](docs/04-test-release/RELEASE-PLAN-RUNBOOK.md) · [릴리즈 노트](docs/04-test-release/RELEASE-NOTES.md) |
+| 결정 기록 | [ADR 10건](docs/03-development/adr/README.md) — 왜 이렇게 만들었는지 |
+| 테스트·배포 | [공개 데모 배포](deploy/README.md) · [테스트 케이스](docs/04-test-release/TEST-CASES.md) · [배포 런북](docs/04-test-release/RELEASE-PLAN-RUNBOOK.md) · [릴리즈 노트](docs/04-test-release/RELEASE-NOTES.md) |
 | 운영 | [트러블슈팅](docs/05-operations/TROUBLESHOOTING.md) · [장애 보고서: 세션 쿠키 충돌](docs/05-operations/POSTMORTEM-2026-12-02-session-cookie.md) |
 | 개인정보 | [로그인 · 개인정보 설계](docs/login-privacy.md) — 가명 ID, 만 14세 미만 동의, 탈퇴 시 실제 파기 |
 | 전체 목록 | [docs/README.md](docs/README.md) |
 
 ## 한계와 다음 단계
 
-- **배포**: 지금은 로컬 PC에서 실행합니다. Cloud Run + IAP 배포와 Terraform 구성을 준비 중입니다.
+- **배포**: 공개 데모(가짜 데이터)는 Cloud Run 배포 구성(Terraform · OIDC · 이미지 digest 배포)을 갖췄습니다. 실제 프로젝트를 다루는 비공개 인스턴스(IAP 보호)는 저장소(SQLite)·실행기(gcloud) 구성을 정한 뒤 진행합니다.
 - **실제 실행 범위**: 저위험 2종(방화벽 로깅, 보안 API 켜기)만 실제로 실행하고, 나머지는 명령만 만듭니다. 중위험은 카나리 적용이 먼저 필요합니다.
 - **1인 환경**: 위험도 '높음' 변경의 2인 승인은 아직 없어서, 계획과 명령만 제공합니다.
 - **측정**: LLM 호출 수·토큰 비용은 아직 기록하지 않습니다.
@@ -136,4 +142,4 @@ python -m guardian web --project demo-project --no-llm --dry-run --port 8765
 - **Code decides, LLM explains, humans approve.** 31 deterministic checks produce the verdicts; the LLM only summarizes and may adjust priority by one level with a stated reason. Security-degrading changes are pinned to "high" risk.
 - **Approval-bound execution.** Each approval is bound to a hash of the change spec plus the resource's state fingerprint, expires in 24h, and is re-validated right before execution (TOCTOU). Commands come from fixed templates, run only through an impersonated executor service account (no key files), are re-verified with the same checks, auto-rolled back on failure, and recorded in a hash-chained audit log.
 - **Curated knowledge over raw search.** Questions hit an approved knowledge base first; web answers are redacted before search, labeled "unverified", and only enter the knowledge base after admin review. Measured 100% correct KB answers and 0% false matches on an 87-question evaluation set.
-- **Engineering process.** 297 tests with fake gcloud/HTTP/LLM (no cloud access in CI), 9 ADRs, OpenAPI spec, runbook, and a written postmortem.
+- **Engineering process.** 303 tests with fake gcloud/HTTP/LLM (no cloud access in CI), 10 ADRs, OpenAPI spec, Terraform + keyless (OIDC) Cloud Run deploy of a public demo, runbook, and a written postmortem.

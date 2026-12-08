@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 기준 | 2026-12-02 |
-| 자동 테스트 | `python -m pytest -q` → **297개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
+| 자동 테스트 | `python -m pytest -q` → **303개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
 | 수동 테스트 | 아래 TC 표. 결과: ✅ 통과 · ❌ 실패 · ⏸ 보류(전제 조건 미충족) · ⬜ 미실행 |
 | 환경 | 로그인 모드 `127.0.0.1:8765` (실제 실습 프로젝트, 실제 실행 기본) / 확인용 `127.0.0.1:8799` (로컬 모드·데모 데이터) |
 
@@ -26,6 +26,7 @@
 | `test_llm.py` · `test_llm_config.py` | 7 · 10 | Vertex 호출 형식, 기본 모델, 토큰 타임아웃, 오류 안내 |
 | `test_auth.py` | 34 | 로그인(OIDC 검증), 가입·만 14세 미만, 세션·쿠키(포트별), 사용자 분리, 관리자, 최근 로그인, 실제 실행 승인 권한, 탈퇴 파기, 해시 체인 v2, CSRF |
 | `test_web.py` | 19 | API 기본 동작, CSRF, 업로드, 보안 헤더 |
+| `test_demo_mode.py` | 6 | 공개 데모: 관리·로그인·업로드 경로 404, 데모 데이터만 보임, 익명 쿠키 속성, 방문자끼리 변경 요청 분리, 승인해도 실제 실행 없음, 실행기와 같이 켜면 거부 |
 | `test_repo_hygiene.py` | 2 | 공개 저장소에 실제 식별자 없음(`kb.local.yaml` 의 `public_repo_forbidden`, 없으면 건너뜀) · fixture 스크립트 가짜 값 치환 |
 
 ## 2. 수동 테스트 케이스

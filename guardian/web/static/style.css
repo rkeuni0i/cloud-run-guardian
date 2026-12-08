@@ -122,6 +122,7 @@ button { cursor: pointer; }
 .empty p { font-size: 13.5px; color: var(--muted); }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--canvas) 70%, transparent); z-index: 3; }
 .loading[hidden] { display: none; }
+.file-btn[hidden] { display: none; }
 .loading > * { grid-area: 1 / 1; }
 .loading #loading-text { margin-top: 64px; background: var(--surface); padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); font-size: 14px; }
 .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--sunken); border-top-color: var(--accent); animation: spin .8s linear infinite; }

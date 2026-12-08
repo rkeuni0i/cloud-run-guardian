@@ -67,6 +67,7 @@ def _disabled(api: str) -> RuntimeError:
 
 def _responses() -> dict[tuple, Any]:
     return {
+        ("projects", "list"): [{"projectId": DEMO_PROJECT, "name": "데모 프로젝트"}],
         ("projects", "describe"): {"projectId": DEMO_PROJECT, "projectNumber": "123456789012"},
         ("projects", "get-iam-policy"): {"bindings": [
             {"role": "roles/owner", "members": ["user:student@example.com"]},

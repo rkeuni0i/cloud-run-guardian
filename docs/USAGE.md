@@ -12,7 +12,12 @@ python -m pytest -q                        # 테스트 (클라우드 접속 없�
 gcloud auth login                          # 서버 운영자 계정 (LLM 호출·실행 계정 가장용)
 python -m guardian web --project <PROJECT_ID> --port 8765                 # 로컬 모드 (로그인 없음)
 python -m guardian web --project <PROJECT_ID> --port 8765 --oauth-client <클라이언트 JSON> --admins <관리자 이메일>   # 로그인 모드
+python -m guardian web --demo-only --port 8765                                # 공개 데모 모드 (가짜 데이터 · LLM 없음 · 실제 변경 없음)
 ```
+
+`web` 공통 옵션: `--port` 를 안 주면 환경변수 `PORT`(없으면 8000), `--host` 를 안 주면 환경변수 `GUARDIAN_HOST`(없으면 `127.0.0.1`). 컨테이너는 `GUARDIAN_HOST=0.0.0.0` 으로 띄웁니다.
+
+**공개 데모 모드(`--demo-only`)**: `--project` 가 필요 없고 데모 프로젝트만 보여 줍니다. 로그인·관리자·업로드·계정 경로는 404, LLM 과 실제 실행은 꺼지고(같이 켜면 시작 거부), 방문자마다 익명 쿠키(`guardian_demo`, 6시간)로 변경 요청 목록이 분리됩니다. 승인하면 드라이런 결과만 남습니다. 배포 방법: [deploy/README.md](../deploy/README.md)
 
 자세한 실행·설정 절차: [docs/04-test-release/RELEASE-PLAN-RUNBOOK.md](04-test-release/RELEASE-PLAN-RUNBOOK.md) · 문제가 생기면: [docs/05-operations/TROUBLESHOOTING.md](05-operations/TROUBLESHOOTING.md)
 

@@ -59,16 +59,18 @@
       <div class="empty" id="empty">
         <h2>무엇을 점검할까요?</h2>
         <ol>
-          <li><b>프로젝트 선택 → 분석</b>: 내 Google 권한으로 Cloud Run 설정을 조회해 규칙 5개로 점검합니다.</li>
-          <li><b>폴더</b>: gcloud 로 내보낸 서비스 YAML/JSON 폴더를 올립니다. 클라우드에 접속하지 않습니다.</li>
+          <li data-real-only><b>프로젝트 선택 → 분석</b>: 내 Google 권한으로 Cloud Run 설정을 조회해 규칙 5개로 점검합니다.</li>
+          <li data-real-only><b>폴더</b>: gcloud 로 내보낸 서비스 YAML/JSON 폴더를 올립니다. 클라우드에 접속하지 않습니다.</li>
+          <li data-demo-only hidden><b>분석</b>: 데모 프로젝트(실습 프로젝트 설정을 가짜 ID로 바꾼 데이터)의 Cloud Run 서비스 4개를 규칙 5개로 점검합니다.</li>
           <li><b>5대 위험 점검</b>: 보안 체크리스트 항목을 5개 위험 영역으로 나눠 점검합니다.</li>
         </ol>
-        <details>
+        <details data-real-only>
           <summary>설정 파일 내보내기 방법</summary>
           <pre>gcloud run services describe 서비스 --region=리전 --format=export &gt; 서비스.yaml
 gcloud run services get-iam-policy 서비스 --region=리전 --format=json &gt; 서비스-iam.json</pre>
           <p>IAM 파일 이름에 서비스 이름을 넣거나, 서비스별 폴더에 두 파일을 함께 넣어 주세요. IAM 파일이 없으면 '누구나 호출 가능' 규칙은 판정하지 않습니다.</p>
         </details>
+        <p data-demo-only hidden>공개 데모라 실제 클라우드에 접속하지 않고, 변경 요청을 승인해도 드라이런(명령 확인)까지만 합니다.</p>
       </div>
       <div class="loading" id="loading" hidden><span class="spinner"></span><span id="loading-text">분석 중…</span></div>
     </section>

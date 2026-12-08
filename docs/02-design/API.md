@@ -17,12 +17,13 @@
 | 오류 형식 | `{"detail": "한국어 메시지"}` (입력 검증 실패는 FastAPI 422 형식) |
 | 스트리밍 | `text/event-stream`, 한 줄에 JSON 하나: `data: {"type": "...", ...}` |
 | 로컬 모드 | `--oauth-client` 없으면 인증·회원·관리자 API가 없고 모든 요청이 PC 사용자 권한 |
+| 공개 데모 모드 | `--demo-only`: 로그인·관리자·지식 후보·업로드·계정 경로(`/admin` `/api/admin` `/api/kb/candidates` `/api/analyze/upload` `/account` `/api/me` `/login` `/auth/` `/signup` `/logout`) → **404**. 그 밖은 익명 쿠키 `guardian_demo`(6시간) 방문자별로 데이터 범위 분리, 조회는 가짜 데이터, 실행은 드라이런만 |
 
 ## 2. 점검·분석
 
 | 메서드 · 경로 | 요청 | 응답 · 설명 |
 |---|---|---|
-| `GET /api/info` | — | 서버 설정: 기본 프로젝트 · 업로드 한도 · LLM 사용·모델 · 로그인 사용자·관리자 여부 · 지식베이스 항목 수·검색 사용 여부 |
+| `GET /api/info` | — | 서버 설정: 기본 프로젝트 · 업로드 한도 · LLM 사용·모델 · 로그인 사용자·관리자 여부 · 지식베이스 항목 수·검색 사용 여부 · `demo_only`(공개 데모 모드) |
 | `GET /api/projects` | — | 사용자 권한으로 접근 가능한 프로젝트 목록 |
 | `GET /api/services?project=` | — | 프로젝트의 Cloud Run 서비스 `{items:[{name, region}]}` (2분 캐시) |
 | `POST /api/analyze/project` | `ProjectIn {project*(≤30), public[], service?}` | 분석 결과: 그래프 3종 · 점수 · 서비스 요약 · `analysis_id`. 목록에 없는 프로젝트 400 |

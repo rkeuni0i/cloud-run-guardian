@@ -13,3 +13,4 @@
 | [ADR-0007](0007-pseudonymous-user-id.md) | 회원은 HMAC 가명 번호로 식별, 이메일은 저장하지 않음 | 2026-12-01 |
 | [ADR-0008](0008-port-scoped-session-cookie.md) | 세션 쿠키 이름에 포트를 붙인다 | 2026-12-02 |
 | [ADR-0009](0009-rest-reader.md) | Google Cloud 조회는 gcloud 대신 REST로 직접 | 2026-12-02 |
+| [ADR-0010](0010-public-demo-mode.md) | 공개 데모는 같은 앱의 데모 전용 모드로, 익명 방문자별 분리 | 2026-12-08 |

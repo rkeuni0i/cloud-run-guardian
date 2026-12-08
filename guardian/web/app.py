@@ -379,7 +379,7 @@ def create_app(project: str, runner: Runner | None = None,
         try:
             items = list_projects()
         except RuntimeError as e:
-            raise gcloud_error(e)
+            raise gcloud_error(e) from e
         if not login and project not in {x["id"] for x in items}:
             items = [{"id": project, "name": project}, *items]
         return {"default": default_project(), "items": items}
@@ -392,7 +392,7 @@ def create_app(project: str, runner: Runner | None = None,
         try:
             a = run_project_analysis(p, _clean_public(body.public), service)
         except RuntimeError as e:
-            raise gcloud_error(e)
+            raise gcloud_error(e) from e
         return a.payload()
 
     @app.get("/api/services")
@@ -401,7 +401,7 @@ def create_app(project: str, runner: Runner | None = None,
         try:
             return {"project": p, "items": list_project_services(p)}
         except RuntimeError as e:
-            raise gcloud_error(e)
+            raise gcloud_error(e) from e
 
     @app.post("/api/analyze/upload")
     async def analyze_upload(files: list[UploadFile] = File(...), paths: list[str] = Form(default=[]),

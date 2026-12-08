@@ -55,7 +55,7 @@ def check_resource_locations(inv: Inventory) -> CheckResult:
     if outside:
         res = [x for r in outside for x in regions[r]]
         return CheckResult("5-2", "fail", f"허용 리전 밖 자원: {', '.join(outside)}", res, facts)
-    return CheckResult("5-2", "pass", f"리전 제한 정책 있음 · 모든 자원이 허용 리전 안", facts=facts)
+    return CheckResult("5-2", "pass", "리전 제한 정책 있음 · 모든 자원이 허용 리전 안", facts=facts)
 
 
 @check("5-4", "compliance", "SCC 준수율", needs=("scc_findings",), api_disabled="fail")

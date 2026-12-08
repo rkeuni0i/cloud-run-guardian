@@ -90,7 +90,7 @@ def check_plaintext_secrets(inv: Inventory) -> CheckResult:
     failed = [f for f in fs if not f.passed]
     secrets = inv.get("secrets")
     facts = {"secret_refs": {s["name"]: [e["name"] for e in s["env"] if e["secret_ref"]] for s in inv.section("run")},
-             "latest_refs": {s["name"]: [e["name"] for e in s["env"] if e["secret_ref"] and e["secret_version"] == "latest"]
+             "latest_refs": {s["name"]: [e["name"] for e in s["env"] if e["secret_ref"] and e["secret_version"] == "latest"]  # noqa: S105 — "latest" 는 Secret 버전 이름
                              for s in inv.section("run")},
              "secret_manager_secrets": len(secrets) if secrets is not None else "unavailable"}
     if not fs:

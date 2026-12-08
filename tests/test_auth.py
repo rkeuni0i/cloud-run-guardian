@@ -3,7 +3,6 @@ Google 과 gcloud 는 가짜로 바꿔 끼운다 (네트워크 호출 없음).""
 from __future__ import annotations
 
 import json
-import sqlite3
 from urllib.parse import parse_qs, urlparse
 
 import pytest

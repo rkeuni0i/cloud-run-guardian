@@ -136,7 +136,6 @@ def test_errors_keep_the_same_meaning_as_gcloud_errors():
 
 def test_quota_retry_is_decided_per_request_even_when_another_thread_switched_it_on():
     """동시에 나간 요청: 다른 요청이 먼저 '사용량 프로젝트 붙이기'를 켜도, 머리글 없이 나갔던 이 요청은 다시 시도한다."""
-    url = f"https://securitycentermanagement.googleapis.com/v1/projects/{P}/locations/global/securityCenterServices/x"
     quota_err = (403, {"error": {"code": 403, "status": "PERMISSION_DENIED", "message": "requires a quota project",
                                  "details": [{"reason": "SERVICE_DISABLED"}]}})
     r, http = runner({})

@@ -116,7 +116,7 @@ class ChangeStore:
             cols = ", ".join(row)
             try:
                 with self._lock:
-                    self._conn.execute(f"INSERT INTO change_requests ({cols}) VALUES ({', '.join('?' * len(row))})",
+                    self._conn.execute(f"INSERT INTO change_requests ({cols}) VALUES ({', '.join('?' * len(row))})",  # noqa: S608 — 열 이름은 코드가 정한 값, 값은 ? 로 바인딩
                                        tuple(row.values()))
                     self._conn.commit()
                 return self.get(row["id"])
@@ -131,7 +131,7 @@ class ChangeStore:
             if k in fields and not isinstance(fields[k], str):
                 fields[k] = json.dumps(fields[k], ensure_ascii=False)
         with self._lock:
-            self._conn.execute(f"UPDATE change_requests SET {', '.join(f'{k} = ?' for k in fields)} WHERE id = ?",
+            self._conn.execute(f"UPDATE change_requests SET {', '.join(f'{k} = ?' for k in fields)} WHERE id = ?",  # noqa: S608 — 열 이름은 코드가 정한 값, 값은 ? 로 바인딩
                                (*fields.values(), cr_id))
             self._conn.commit()
         return self.get(cr_id)
@@ -156,7 +156,7 @@ class ChangeStore:
             where.append("status = ?"); args.append(status)        # noqa: E702
         if requester:
             where.append("requester = ?"); args.append(requester)  # noqa: E702
-        sql = "SELECT * FROM change_requests" + (f" WHERE {' AND '.join(where)}" if where else "")
+        sql = "SELECT * FROM change_requests" + (f" WHERE {' AND '.join(where)}" if where else "")  # noqa: S608 — 열 이름은 코드가 정한 값, 값은 ? 로 바인딩
         with self._lock:
             rows = [self._decode(r) for r in self._conn.execute(sql + " ORDER BY created_at DESC, id DESC", tuple(args))]
         if group:
@@ -176,10 +176,10 @@ class ChangeStore:
             cr_ids = [r[0] for r in self._conn.execute("SELECT id FROM change_requests WHERE requester = ?", (user_id,))]
             marks = ",".join("?" * len(cr_ids))
             n_appr = self._conn.execute(
-                f"DELETE FROM approvals WHERE by = ?{f' OR cr_id IN ({marks})' if cr_ids else ''}", (user_id, *cr_ids)).rowcount
+                f"DELETE FROM approvals WHERE by = ?{f' OR cr_id IN ({marks})' if cr_ids else ''}", (user_id, *cr_ids)).rowcount  # noqa: S608 — 열 이름은 코드가 정한 값, 값은 ? 로 바인딩
             n_cr = self._conn.execute("DELETE FROM change_requests WHERE requester = ?", (user_id,)).rowcount
             rows = self._conn.execute(
-                f"SELECT seq FROM audit_log WHERE erased_at IS NULL AND (actor = ? OR detail LIKE ?"
+                f"SELECT seq FROM audit_log WHERE erased_at IS NULL AND (actor = ? OR detail LIKE ?"  # noqa: S608 — 열 이름은 코드가 정한 값, 값은 ? 로 바인딩
                 f"{f' OR cr_id IN ({marks})' if cr_ids else ''})", (user_id, f"%{user_id}%", *cr_ids)).fetchall()
             seqs = [r[0] for r in rows]
             at = self.clock()

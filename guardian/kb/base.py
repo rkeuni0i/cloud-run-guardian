@@ -125,8 +125,8 @@ def validate(kb: KnowledgeBase, known_rules: set[str] | None = None) -> list[Iss
     seen_q: dict[str, str] = {}
     for e in kb.entries:
         where = _rel(root, e.path) if e.path else e.id
-        err = lambda msg: issues.append(Issue("error", where, msg))  # noqa: E731
-        warn = lambda msg: issues.append(Issue("warn", where, msg))  # noqa: E731
+        err = lambda msg: issues.append(Issue("error", where, msg))  # noqa: E731, B023 — 이번 반복 안에서만 호출
+        warn = lambda msg: issues.append(Issue("warn", where, msg))  # noqa: E731, B023 — 이번 반복 안에서만 호출
         if not ID_RE.match(e.id):
             err(f"id '{e.id}' 는 영문 소문자·숫자·하이픈만 쓸 수 있습니다")
         if e.category not in CATEGORIES:

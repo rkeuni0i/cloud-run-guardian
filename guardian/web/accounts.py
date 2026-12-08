@@ -106,7 +106,7 @@ class AccountStore:
                "guardian_contact": (guardian or {}).get("contact") if under_14 else None,
                "guardian_consent_at": now if under_14 else None, "created_at": now, "last_login_at": now}
         with self._lock:
-            self._conn.execute(f"INSERT INTO users ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", tuple(row.values()))
+            self._conn.execute(f"INSERT INTO users ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", tuple(row.values()))  # noqa: S608 — 열 이름은 코드가 정한 값, 값은 ? 로 바인딩
             self._conn.commit()
         return self.get(row["user_id"])
 

@@ -116,7 +116,7 @@ class RestRunner:
     def _get(self, url: str, params: dict | None = None) -> Any:
         return self._request("GET", url, params)
 
-    def _list(self, url: str, key: str, params: dict | None = None, token_param: str = "pageToken",
+    def _list(self, url: str, key: str, params: dict | None = None, token_param: str = "pageToken",  # noqa: S107 — 쿼리 매개변수 이름
               limit: int | None = None) -> list:
         out: list = []
         params = dict(params or {})

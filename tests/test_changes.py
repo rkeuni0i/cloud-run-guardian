@@ -8,7 +8,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from guardian.agents.llm import LLMReply
-from guardian.agents.permission_change.graph import build_change_graph
 from guardian.agents.permission_change.intake import _code_rules
 from guardian.agents.permission_change.policy import adjust_risk, requirements
 from guardian.agents.permission_change.service import ChangeError, PermissionChangeService

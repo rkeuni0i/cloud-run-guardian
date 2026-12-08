@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
 
 from guardian.collect import collect
 from guardian.engine import evaluate_all

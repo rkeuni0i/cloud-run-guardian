@@ -1,0 +1,27 @@
+[project]
+name = "cloud-run-guardian"
+version = "2.3.0"
+description = "LangGraph 보안 에이전트: Google Cloud 설정을 읽기 전용으로 점검하고, 사람이 승인한 변경만 실행·검증·기록"
+readme = "README.md"
+requires-python = ">=3.10"
+# 실행 패키지와 버전은 requirements.txt 에서 관리한다 (검증한 버전 고정)
+
+[tool.ruff]
+target-version = "py310"
+line-length = 140
+extend-exclude = ["archive", "handoff"]
+
+[tool.ruff.lint]
+# E/W/F: 기본 · B: 흔한 버그 · S: 보안 (bandit 규칙)
+select = ["E", "W", "F", "B", "S"]
+ignore = [
+  "E501",   # 긴 줄 — 한국어 문구·명령 예시가 많아 줄 길이는 사람이 판단
+  "E702",   # 한 줄 여러 문장 — 짧은 조건 누적에서 의도적으로 씀
+  "E731",   # lambda 대입 — 지역 도우미에서 의도적으로 씀
+  "S603",   # subprocess — 명령은 인자 목록(shell=False)으로만, 허용 목록 실행기가 검사 (guardian/tools/base.py)
+  "B008",   # FastAPI File()/Form() 기본값 패턴
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "B017"]   # assert · 가짜 토큰 · 임시 경로 · 예외 종류 무관 시험
+"scripts/**" = ["S101"]

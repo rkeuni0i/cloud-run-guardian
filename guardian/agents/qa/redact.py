@@ -12,7 +12,7 @@ from typing import Iterable
 
 from ...secrets import SECRET_VALUE_PATTERNS
 
-# \b 는 한글도 단어 글자로 봐서 "…@iceu.kr로" 를 놓친다 → ASCII 기준 경계(lookaround)를 쓴다
+# \b 는 한글도 단어 글자로 봐서 "…@example.edu로" 를 놓친다 → ASCII 기준 경계(lookaround)를 쓴다
 _L, _R = r"(?<![A-Za-z0-9._%+-])", r"(?![A-Za-z0-9])"
 _SA_RE = re.compile(_L + r"[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com" + _R, re.I)
 _COMPUTE_SA_RE = re.compile(_L + r"\d+-compute@developer\.gserviceaccount\.com" + _R, re.I)

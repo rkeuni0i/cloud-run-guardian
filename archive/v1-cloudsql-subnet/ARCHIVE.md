@@ -22,7 +22,7 @@ Cloud Run 외에 **Cloud SQL 인스턴스**와 **VPC 서브넷**까지 점검하
 ```bash
 cd archive/v1-cloudsql-subnet
 python -m pytest -q tests          # 49개
-python -m guardian scan-live --project iceu-songpa04 --public cafe-core,gemini-chat,syncspace-360
+python -m guardian scan-live --project sample-project-01 --public cafe-core,gemini-chat,syncspace-360
 ```
 
 ## 다시 합치려면

@@ -112,6 +112,15 @@ def test_internal_identifiers_and_secrets_are_rejected(tmp_path):
     assert "my-secret-project" in errs and "Google API 키" in errs and "kim@corp.io" in errs
 
 
+def test_local_forbidden_terms_are_added(tmp_path):
+    # 공개 저장소에 적을 수 없는 실제 ID 는 kb.local.yaml(git 제외)에 두고, 검증에는 함께 쓰인다
+    (tmp_path / "kb.yaml").write_text("forbidden_terms: [public-name]\n", encoding="utf-8")
+    (tmp_path / "kb.local.yaml").write_text("forbidden_terms: [real-project-7, public-name]\n", encoding="utf-8")
+    _write(tmp_path, "concepts", "concept-a", _entry_text(answer="real-project-7 과 public-name 에서 확인합니다."))
+    errs = " ".join(_errors(tmp_path))
+    assert "real-project-7" in errs and "public-name" in errs
+
+
 def test_placeholder_emails_are_allowed(tmp_path):
     _write(tmp_path, "concepts", "concept-a", _entry_text(
         answer="실행 계정 <SA_NAME>@<PROJECT_ID>.iam.gserviceaccount.com 과 user@example.com 예시."))

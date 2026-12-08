@@ -14,11 +14,11 @@
     "metadata": "INCLUDE_ALL_METADATA"
   },
   "name": "default",
-  "network": "https://www.googleapis.com/compute/v1/projects/iceu-songpa04/global/networks/default",
+  "network": "https://www.googleapis.com/compute/v1/projects/sample-project-01/global/networks/default",
   "privateIpGoogleAccess": false,
   "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
   "purpose": "PRIVATE",
-  "region": "https://www.googleapis.com/compute/v1/projects/iceu-songpa04/regions/us-south1",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/iceu-songpa04/regions/us-south1/subnetworks/default",
+  "region": "https://www.googleapis.com/compute/v1/projects/sample-project-01/regions/us-south1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/sample-project-01/regions/us-south1/subnetworks/default",
   "stackType": "IPV4_ONLY"
 }

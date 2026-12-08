@@ -55,4 +55,4 @@
 ## 5. 사용자 결정이 필요한 것
 
 1. **`handoff/gemini/kb-eval-extra.yaml` 병합 여부**: 기존 `knowledge_base/eval/questions.yaml`에 합칠지 결정이 필요합니다.
-2. **`--llm` 평가 실행 여부**: 합친 뒤(또는 별도로) `python -m guardian kb eval --llm --project iceu-songpa04`를 실행해 LLM 적합성 포함 점수를 측정할지 결정이 필요합니다.
+2. **`--llm` 평가 실행 여부**: 합친 뒤(또는 별도로) `python -m guardian kb eval --llm --project sample-project-01`를 실행해 LLM 적합성 포함 점수를 측정할지 결정이 필요합니다.

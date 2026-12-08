@@ -53,7 +53,7 @@ def test_sql_hardened_instance_passes_all():
     """[가상] 비공개 IP + TLS 강제 + 백업 + 삭제 보호 → 모두 통과 (리포트 5장의 '정석 해결' 상태)."""
     inst = read("cloudsql", "tumbler-db-after-ssl.json")
     ip = inst["settings"]["ipConfiguration"]
-    ip.update(ipv4Enabled=False, privateNetwork="projects/iceu-songpa04/global/networks/default")
+    ip.update(ipv4Enabled=False, privateNetwork="projects/sample-project-01/global/networks/default")
     inst["settings"]["backupConfiguration"].update(enabled=True, pointInTimeRecoveryEnabled=True)
     inst["settings"]["deletionProtectionEnabled"] = True
     r = judge(sql_from_json(inst))

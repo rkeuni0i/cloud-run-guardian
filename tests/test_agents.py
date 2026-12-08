@@ -329,7 +329,7 @@ def sse(resp) -> list[dict]:
 
 
 def test_api_agent_run_streams_progress_then_result():
-    c = TestClient(create_app("iceu-songpa04", runner=FakeGcloud(), qa=QAService(db_path=":memory:")))
+    c = TestClient(create_app("sample-project-01", runner=FakeGcloud(), qa=QAService(db_path=":memory:")))
     h = {"X-CSRF-Token": c.get("/api/csrf").json()["token"]}
     r = c.post("/api/agent/run", json={"request": "5대 위험 전체 점검해 줘", "demo": True}, headers=h)
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
@@ -342,7 +342,7 @@ def test_api_agent_run_streams_progress_then_result():
 
 
 def test_api_agent_run_rejects_unknown_project_and_bad_thread():
-    c = TestClient(create_app("iceu-songpa04", runner=FakeGcloud(), qa=QAService(db_path=":memory:")))
+    c = TestClient(create_app("sample-project-01", runner=FakeGcloud(), qa=QAService(db_path=":memory:")))
     h = {"X-CSRF-Token": c.get("/api/csrf").json()["token"]}
     assert c.post("/api/agent/run", json={"request": "점검", "project": "evil-project-9"}, headers=h).status_code == 400
     r = c.post("/api/agent/run", json={"request": "안녕", "demo": True, "thread_id": "../../etc"}, headers=h)

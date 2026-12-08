@@ -24,3 +24,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+
+# 공개하지 않는 내부 식별자 (지식베이스 검증용)
+knowledge_base/kb.local.yaml

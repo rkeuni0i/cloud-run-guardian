@@ -69,7 +69,7 @@ def test_sup02_reconstructed_before_template():
     """
     import json
     service = json.loads((FIX / "cafe-core" / "service.json").read_text(encoding="utf-8"))
-    service["spec"]["template"]["spec"]["containers"][0]["image"] = "gcr.io/iceu-songpa04/cafe-core:latest"
+    service["spec"]["template"]["spec"]["containers"][0]["image"] = "gcr.io/sample-project-01/cafe-core:latest"
     iam = json.loads((FIX / "cafe-core" / "iam-policy.json").read_text(encoding="utf-8"))
     rev = json.loads((FIX / "cafe-core" / "revision-cafe-core-00006-d9r.json").read_text(encoding="utf-8"))
 

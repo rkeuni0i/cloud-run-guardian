@@ -23,7 +23,7 @@
       "serving.knative.dev/serviceUid": "e62ee4f3-b498-4e1d-875c-5b6acb743c82"
     },
     "name": "cafe-core-00007-xol",
-    "namespace": "1023774050723",
+    "namespace": "987654321098",
     "ownerReferences": [
       {
         "apiVersion": "serving.knative.dev/v1",
@@ -35,14 +35,14 @@
       }
     ],
     "resourceVersion": "AAZhdrADKNY",
-    "selfLink": "/apis/serving.knative.dev/v1/namespaces/1023774050723/revisions/cafe-core-00007-xol",
+    "selfLink": "/apis/serving.knative.dev/v1/namespaces/987654321098/revisions/cafe-core-00007-xol",
     "uid": "4d051937-b10c-483e-ae95-76be432d7a66"
   },
   "spec": {
     "containerConcurrency": 80,
     "containers": [
       {
-        "image": "gcr.io/iceu-songpa04/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
+        "image": "gcr.io/sample-project-01/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
         "name": "cafe-core-1",
         "ports": [
           {
@@ -66,7 +66,7 @@
         }
       }
     ],
-    "serviceAccountName": "cafe-core-runtime@iceu-songpa04.iam.gserviceaccount.com",
+    "serviceAccountName": "cafe-core-runtime@sample-project-01.iam.gserviceaccount.com",
     "timeoutSeconds": 300
   },
   "status": {
@@ -104,12 +104,12 @@
     ],
     "containerStatuses": [
       {
-        "imageDigest": "gcr.io/iceu-songpa04/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
+        "imageDigest": "gcr.io/sample-project-01/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
         "name": "cafe-core-1"
       }
     ],
-    "imageDigest": "gcr.io/iceu-songpa04/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
-    "logUrl": "https://console.cloud.google.com/logs/viewer?project=iceu-songpa04&resource=cloud_run_revision/service_name/cafe-core/revision_name/cafe-core-00007-xol&advancedFilter=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22cafe-core%22%0Aresource.labels.revision_name%3D%22cafe-core-00007-xol%22",
+    "imageDigest": "gcr.io/sample-project-01/cafe-core@sha256:305d7a38d076afda34be029cfed36e75df3adb967a06d5b52a0a03cb5ea293b4",
+    "logUrl": "https://console.cloud.google.com/logs/viewer?project=sample-project-01&resource=cloud_run_revision/service_name/cafe-core/revision_name/cafe-core-00007-xol&advancedFilter=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22cafe-core%22%0Aresource.labels.revision_name%3D%22cafe-core-00007-xol%22",
     "observedGeneration": 1
   }
 }

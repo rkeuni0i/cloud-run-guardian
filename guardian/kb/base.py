@@ -66,6 +66,12 @@ def load(root: Path | str = DEFAULT_ROOT) -> KnowledgeBase:
     cfg = root / "kb.yaml"
     if cfg.exists():
         kb.config = yaml.safe_load(cfg.read_text(encoding="utf-8")) or {}
+    # kb.local.yaml (git 에 올리지 않음): 실제 프로젝트 ID 처럼 공개 저장소에 적을 수 없는 내부 식별자
+    local = root / "kb.local.yaml"
+    if local.exists():
+        extra = (yaml.safe_load(local.read_text(encoding="utf-8")) or {}).get("forbidden_terms") or []
+        terms = list(kb.config.get("forbidden_terms") or [])
+        kb.config["forbidden_terms"] = terms + [t for t in extra if t not in terms]
     for p in sorted((root / "entries").glob("**/*.md")):
         if p.name.lower() == "readme.md":
             continue

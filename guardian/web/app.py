@@ -1,6 +1,6 @@
 """FastAPI 서버 — 그래프 + 챗봇 화면.
 
-  python -m guardian web --project iceu-songpa04     → http://127.0.0.1:8000
+  python -m guardian web --project sample-project-01     → http://127.0.0.1:8000
 
 - 내 PC(127.0.0.1)에서만 열린다. 내 gcloud 로그인 권한으로 '조회'만 한다.
 - 프로젝트 ID 는 gcloud projects list 에 실제로 나온 것만 받는다. 서비스 이름도 목록에 있는 것만 쓴다.

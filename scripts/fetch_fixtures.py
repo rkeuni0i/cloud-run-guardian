@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 from guardian.secrets import looks_secret  # noqa: E402
 
-PROJECT = "iceu-songpa04"
+PROJECT = "sample-project-01"
 OUT = ROOT / "tests" / "fixtures"
 
 # (서비스, 리전, [리비전들])  — 수정 전/후 리비전을 함께 저장

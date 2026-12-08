@@ -85,7 +85,7 @@ def fake_runner(fail: set[str] = frozenset()):
 
 def test_collect_builds_all_kinds_and_only_reads():
     runner = fake_runner()
-    got = collect("iceu-songpa04", runner)
+    got = collect("sample-project-01", runner)
     assert sorted(s.KIND for s in got.snapshots) == ["cloudrun", "cloudrun", "cloudsql", "subnet"]
     assert got.warnings == []
     # 읽기 전용: list / get-iam-policy 만 호출해야 한다

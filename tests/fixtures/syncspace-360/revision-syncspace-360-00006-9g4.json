@@ -4,7 +4,7 @@
   "metadata": {
     "annotations": {
       "autoscaling.knative.dev/maxScale": "100",
-      "run.googleapis.com/build-source-location": "{\"syncspace-360-1\":\"gs://run-sources-iceu-songpa04-asia-northeast3/services/syncspace-360/1791442937.307848-5f647c590cf24e5d923f5881c28e13af.zip#1791442942161801\"}",
+      "run.googleapis.com/build-source-location": "{\"syncspace-360-1\":\"gs://run-sources-sample-project-01-asia-northeast3/services/syncspace-360/1791442937.307848-5f647c590cf24e5d923f5881c28e13af.zip#1791442942161801\"}",
       "run.googleapis.com/client-name": "gcloud",
       "run.googleapis.com/client-version": "584.0.0",
       "run.googleapis.com/operation-id": "eef5a355-4760-4500-b2c2-8696b007813e",
@@ -24,7 +24,7 @@
       "serving.knative.dev/serviceUid": "4b23203d-a98a-441e-902a-0050c8ac13c6"
     },
     "name": "syncspace-360-00006-9g4",
-    "namespace": "1023774050723",
+    "namespace": "987654321098",
     "ownerReferences": [
       {
         "apiVersion": "serving.knative.dev/v1",
@@ -36,14 +36,14 @@
       }
     ],
     "resourceVersion": "AAZhdtKXCLw",
-    "selfLink": "/apis/serving.knative.dev/v1/namespaces/1023774050723/revisions/syncspace-360-00006-9g4",
+    "selfLink": "/apis/serving.knative.dev/v1/namespaces/987654321098/revisions/syncspace-360-00006-9g4",
     "uid": "3f02b22f-b7b8-4b36-b947-3339dd9ea422"
   },
   "spec": {
     "containerConcurrency": 80,
     "containers": [
       {
-        "image": "asia-northeast3-docker.pkg.dev/iceu-songpa04/cloud-run-source-deploy/syncspace-360@sha256:f362173de4c130e5160bb79596cd3babf6c4af91929c42f1f213db4003eb8ea5",
+        "image": "asia-northeast3-docker.pkg.dev/sample-project-01/cloud-run-source-deploy/syncspace-360@sha256:f362173de4c130e5160bb79596cd3babf6c4af91929c42f1f213db4003eb8ea5",
         "name": "syncspace-360-1",
         "ports": [
           {
@@ -67,7 +67,7 @@
         }
       }
     ],
-    "serviceAccountName": "1023774050723-compute@developer.gserviceaccount.com",
+    "serviceAccountName": "987654321098-compute@developer.gserviceaccount.com",
     "timeoutSeconds": 300
   },
   "status": {
@@ -109,12 +109,12 @@
     ],
     "containerStatuses": [
       {
-        "imageDigest": "asia-northeast3-docker.pkg.dev/iceu-songpa04/cloud-run-source-deploy/syncspace-360@sha256:f362173de4c130e5160bb79596cd3babf6c4af91929c42f1f213db4003eb8ea5",
+        "imageDigest": "asia-northeast3-docker.pkg.dev/sample-project-01/cloud-run-source-deploy/syncspace-360@sha256:f362173de4c130e5160bb79596cd3babf6c4af91929c42f1f213db4003eb8ea5",
         "name": "syncspace-360-1"
       }
     ],
-    "imageDigest": "asia-northeast3-docker.pkg.dev/iceu-songpa04/cloud-run-source-deploy/syncspace-360@sha256:f362173de4c130e5160bb79596cd3babf6c4af91929c42f1f213db4003eb8ea5",
-    "logUrl": "https://console.cloud.google.com/logs/viewer?project=iceu-songpa04&resource=cloud_run_revision/service_name/syncspace-360/revision_name/syncspace-360-00006-9g4&advancedFilter=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22syncspace-360%22%0Aresource.labels.revision_name%3D%22syncspace-360-00006-9g4%22",
+    "imageDigest": "asia-northeast3-docker.pkg.dev/sample-project-01/cloud-run-source-deploy/syncspace-360@sha256:f362173de4c130e5160bb79596cd3babf6c4af91929c42f1f213db4003eb8ea5",
+    "logUrl": "https://console.cloud.google.com/logs/viewer?project=sample-project-01&resource=cloud_run_revision/service_name/syncspace-360/revision_name/syncspace-360-00006-9g4&advancedFilter=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22syncspace-360%22%0Aresource.labels.revision_name%3D%22syncspace-360-00006-9g4%22",
     "observedGeneration": 1
   }
 }

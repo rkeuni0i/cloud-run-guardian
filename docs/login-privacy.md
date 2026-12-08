@@ -27,7 +27,7 @@
 $env:GUARDIAN_OAUTH_CLIENT_FILE = "C:\Users\<나>\.guardian\oauth-client.json"
 $env:GUARDIAN_ADMINS = "관리자1@example.com"            # 쉼표로 여러 명
 $env:GUARDIAN_OPERATOR = "<운영자 이름>"; $env:GUARDIAN_CPO_NAME = "<보호책임자>"; $env:GUARDIAN_CPO_TITLE = "<직책>"; $env:GUARDIAN_CPO_CONTACT = "<이메일·전화>"
-python -m guardian web --project iceu-songpa04 --port 8765
+python -m guardian web --project sample-project-01 --port 8765
 ```
 
 시작 메시지에 `로그인: Google 로그인 필수 · 관리자 1명 · 조회는 각 사용자 본인 권한(읽기 전용)` 이 나오면 켜진 것입니다.

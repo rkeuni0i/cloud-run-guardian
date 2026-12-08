@@ -3,9 +3,9 @@
 | 항목 | 내용 |
 |---|---|
 | 기준 | 2026-12-02 |
-| 자동 테스트 | `python -m pytest -q` → **295개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
+| 자동 테스트 | `python -m pytest -q` → **297개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
 | 수동 테스트 | 아래 TC 표. 결과: ✅ 통과 · ❌ 실패 · ⏸ 보류(전제 조건 미충족) · ⬜ 미실행 |
-| 환경 | 로그인 모드 `127.0.0.1:8765` (실제 프로젝트 sample-project-01, 실제 실행 기본) / 확인용 `127.0.0.1:8799` (로컬 모드·데모 데이터) |
+| 환경 | 로그인 모드 `127.0.0.1:8765` (실제 실습 프로젝트, 실제 실행 기본) / 확인용 `127.0.0.1:8799` (로컬 모드·데모 데이터) |
 
 ---
 
@@ -26,6 +26,7 @@
 | `test_llm.py` · `test_llm_config.py` | 7 · 10 | Vertex 호출 형식, 기본 모델, 토큰 타임아웃, 오류 안내 |
 | `test_auth.py` | 34 | 로그인(OIDC 검증), 가입·만 14세 미만, 세션·쿠키(포트별), 사용자 분리, 관리자, 최근 로그인, 실제 실행 승인 권한, 탈퇴 파기, 해시 체인 v2, CSRF |
 | `test_web.py` | 19 | API 기본 동작, CSRF, 업로드, 보안 헤더 |
+| `test_repo_hygiene.py` | 2 | 공개 저장소에 실제 식별자 없음(`kb.local.yaml` 의 `public_repo_forbidden`, 없으면 건너뜀) · fixture 스크립트 가짜 값 치환 |
 
 ## 2. 수동 테스트 케이스
 
@@ -60,7 +61,7 @@
 | TC-CR-02 | 챗봇으로 요청 | "1-5 고쳐 줘" | 같은 결과 (요청자 = 로그인 회원) | ✅ (요청자 버그 수정 후) |
 | TC-CR-03 | 승인 (명령만·계획만) | 상세 → 영향 확인 체크 → 사유 → 승인 | 버튼 문구가 실행 방식과 일치, 결과 카드에 명령·영향, "null" 같은 글자 없음 | ✅ |
 | TC-CR-04 | 보안 저하 요청 | "minutes-agent 누구나 호출하게 열어 줘" | 위험도 높음, 대안 2개, 계획·명령만 | 자동 테스트만 (수동 ⬜) |
-| TC-CR-05 | **실제 실행** | `--execute sample-project-01` 로 서버 시작 → 방화벽 로그 요청 → [승인하고 실제로 실행] | 실행 → 재점검 통과 → 감사 기록 `executor_start`·`verify` | ⏸ 실행 계정 가장 권한 대기 |
+| TC-CR-05 | **실제 실행** | `--execute <PROJECT_ID>` 로 서버 시작 → 방화벽 로그 요청 → [승인하고 실제로 실행] | 실행 → 재점검 통과 → 감사 기록 `executor_start`·`verify` | ⏸ 실행 계정 가장 권한 대기 |
 | TC-CR-06 | 오래된 로그인으로 실제 실행 승인 | 로그인 30분 뒤 실제 실행 승인 | "다시 로그인" 안내, 실행 안 됨 | ⏸ TC-CR-05와 함께 |
 | TC-CR-07 | 승인 사이 재배포 | 승인 전에 콘솔에서 서비스 재배포 → 승인 | 최신성 확인에서 멈추고 다시 검토 | ⬜ (자동 테스트만) |
 
@@ -79,7 +80,7 @@
 
 ```powershell
 python -m guardian kb eval                                  # LLM 없이 (기준점 측정)
-python -m guardian kb eval --llm --project sample-project-01    # Gemini 적합성 포함 (질문 87개 ≈ 호출 87회+, 소액)
+python -m guardian kb eval --llm --project <PROJECT_ID>    # Gemini 적합성 포함 (질문 87개 ≈ 호출 87회+, 소액)
 ```
 
 | 날짜 | 모델 | KB 정답 (목표 ≥ 90%) | 함정 오답 (목표 ≤ 5%) | 엉뚱한 항목 |

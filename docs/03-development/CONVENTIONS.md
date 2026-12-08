@@ -50,7 +50,7 @@
 
 ## 6. Git
 
-저장소: https://github.com/rkeuni0i/cloud-run-guardian (2026-12-03 공개). 실제 프로젝트 ID·도메인은 커밋하지 않고 `knowledge_base/kb.local.yaml`(git 제외)에 적습니다.
+저장소: https://github.com/rkeuni0i/cloud-run-guardian (2026-12-03 공개). 실제 프로젝트 ID·도메인은 커밋하지 않고 `knowledge_base/kb.local.yaml`(git 제외)에 적습니다. 그 파일의 `public_repo_forbidden` 값이 저장소 어디에든 들어가면 `tests/test_repo_hygiene.py` 가 실패합니다. 문서의 명령 예시는 `<PROJECT_ID>` 자리표시자로 씁니다.
 
 ### 브랜치
 

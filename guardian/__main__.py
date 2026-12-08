@@ -5,18 +5,18 @@
   python -m guardian scan tests/fixtures/cafe-core --public cafe-core --json
 
   # 프로젝트의 모든 Cloud Run 서비스를 gcloud 로 실시간 조회해 점검 + 보안 점수 (읽기 전용)
-  python -m guardian scan-live --project sample-project-01 --public cafe-core,gemini-chat
-  python -m guardian scan-live --project sample-project-01 --json
+  python -m guardian scan-live --project <PROJECT_ID> --public cafe-core,gemini-chat
+  python -m guardian scan-live --project <PROJECT_ID> --json
 
   # 웹 챗봇 화면 (내 PC 에서만 열림)
-  python -m guardian web --project sample-project-01 --port 8000
+  python -m guardian web --project <PROJECT_ID> --port 8000
 
   # 보안 체크리스트 31개 항목 점검 (5대 위험 · 읽기 전용)
-  python -m guardian check --project sample-project-01
-  python -m guardian check --project sample-project-01 --area access --json
+  python -m guardian check --project <PROJECT_ID>
+  python -m guardian check --project <PROJECT_ID> --area access --json
 
   # Vertex AI LLM 연결 확인 (짧은 호출 1번 · 소액 요금 · 설정 변경 없음)
-  python -m guardian llm-check --project sample-project-01
+  python -m guardian llm-check --project <PROJECT_ID>
 
   # 지식베이스(knowledge_base/ 의 Markdown) 검증·통계·조회
   python -m guardian kb validate

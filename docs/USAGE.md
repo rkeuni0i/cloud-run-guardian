@@ -42,10 +42,10 @@ python -m pytest -q                                   # 테스트
 
 # 웹 화면: 보안 취약점 그래프 + 챗봇 (http://127.0.0.1:8000)
 #  - 프로젝트 선택 → 실시간 분석 / 설정 폴더 업로드(YAML·JSON) / 데모
-python -m guardian web --project sample-project-01
+python -m guardian web --project <PROJECT_ID>
 
 # 터미널: 프로젝트의 모든 Cloud Run 서비스 실시간 점검 + 점수 (gcloud 로그인 필요, 읽기 전용)
-python -m guardian scan-live --project sample-project-01 --public cafe-core,gemini-chat,syncspace-360
+python -m guardian scan-live --project <PROJECT_ID> --public cafe-core,gemini-chat,syncspace-360
 
 # 터미널: 저장된 fixture 로 서비스 하나 점검
 python -m guardian scan tests/fixtures/gemini-chat --revision gemini-chat-00001-8dj

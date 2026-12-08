@@ -8,7 +8,7 @@
 
 | 확인 | 방법 | 기대 |
 |---|---|---|
-| 서버 | 터미널 `guardian 8765` 탭 | `실행 계정 가장 확인 (sample-project-01): 가능`, `조회 방식: Google API 직접 호출` |
+| 서버 | 터미널 `guardian 8765` 탭 | `실행 계정 가장 확인 (<PROJECT_ID>): 가능`, `조회 방식: Google API 직접 호출` |
 | 방화벽 로깅 | GCP 콘솔 › 네트워크 보안 › 방화벽 정책 › '로그' 열 | 4개 모두 **Off** (`allow-chatbot-3000`, `default-allow-icmp`, `default-allow-rdp`, `default-allow-ssh`) |
 | 실행 권한 만료 | — | **2026-12-04 11:02(한국 시간)** 전이면 OK |
 | 브라우저 2개 | 브라우저 A: 사용자(example.edu) · 브라우저 B(시크릿 창): 관리자 | 같은 브라우저에서 번갈아 로그인하지 않기 |
@@ -25,7 +25,7 @@
 
 | # | 누르는 것 | 보이는 것 | 말할 것 |
 |---|---|---|---|
-| 1 | 로그인 → 프로젝트 `sample-project-01` · 서비스 "전체 서비스" → **[분석]** | '점수 영역' 그래프와 서비스별 점수 | "먼저 Cloud Run 앱마다 규칙 5개로 빠르게 점수를 봅니다." |
+| 1 | 로그인 → 프로젝트 `<PROJECT_ID>` · 서비스 "전체 서비스" → **[분석]** | '점수 영역' 그래프와 서비스별 점수 | "먼저 Cloud Run 앱마다 규칙 5개로 빠르게 점수를 봅니다." |
 | 2 | **[5대 위험 점검]** | 진행 막대 → 5대 위험 그래프, "가장 먼저 볼 것" | "다섯 담당 에이전트가 체크리스트 31개를 동시에 점검합니다. 판정은 코드가, 해석은 AI가 합니다." |
 | 3 | 챗봇 › **"방화벽 로깅은 왜 켜야 해?"** | **지식베이스** 배지 답변 (초록 상자에 한 줄 요약 + 아래에 승인된 원문 전체) | "관리자가 승인한 지식으로 먼저 답합니다." |
 | 4 | 챗봇 › **"VPC Service Controls는 언제 써야 해?"** | **검색 기반 · 미검증 · AI 생성** 배지 + 출처 링크 + "지식 후보 KC-…" | "지식베이스에 없으면 내부 정보를 가리고 검색해서 답하고, 관리자 검토 후보로 남깁니다." |
@@ -59,7 +59,7 @@
 
 - **방화벽 로깅:** Claude에게 **"방화벽 로깅 되돌려줘"**라고 하면 `default-allow-icmp` 로깅을 꺼요. 직접 하려면 아래 명령을 실행해요.
   ```powershell
-  gcloud compute firewall-rules update default-allow-icmp --no-enable-logging --project=sample-project-01
+  gcloud compute firewall-rules update default-allow-icmp --no-enable-logging --project=<PROJECT_ID>
   ```
 - **지식베이스:** 시연에서 승인한 항목을 지우고 싶으면 `knowledge_base/entries/learned/`의 새 파일을 지우고 서버를 다시 켜요. 그대로 둬도 문제없어요.
 

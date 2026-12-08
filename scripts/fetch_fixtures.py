@@ -3,12 +3,15 @@
 - gcloud describe / get-iam-policy 만 호출한다 (클라우드 설정을 바꾸지 않음).
 - 환경변수 값 중 비밀로 보이는 것은 앞 4글자만 남기고 'x'로 가린다.
   (형태는 유지되므로 DATA-01 규칙 테스트는 가능하지만, 실제 키는 파일에 남지 않는다.)
+- 실제 프로젝트 ID·프로젝트 번호·Cloud Run 주소 해시는 저장 전에 가짜 값으로 바꾼다.
+  (저장소가 공개라서 — 테스트는 가짜 값 sample-project-01 · 987654321098 · abcd1234ef 를 기대한다)
 
-사용법:  python scripts/fetch_fixtures.py
+사용법:  python scripts/fetch_fixtures.py <실제 프로젝트 ID>
 """
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -19,7 +22,10 @@ sys.path.insert(0, str(ROOT))
 
 from guardian.secrets import looks_secret  # noqa: E402
 
-PROJECT = "sample-project-01"
+FAKE_PROJECT = "sample-project-01"
+FAKE_NUMBER = "987654321098"
+FAKE_RUN_HASH = "abcd1234ef"
+PROJECT = ""   # main() 에서 인자로 받음 (실제 ID 를 코드에 적지 않는다)
 OUT = ROOT / "tests" / "fixtures"
 
 # (서비스, 리전, [리비전들])  — 수정 전/후 리비전을 함께 저장
@@ -56,12 +62,29 @@ def redact_env(obj: dict) -> int:
     return count
 
 
+def anonymize(text: str, project: str, number: str) -> str:
+    """실제 프로젝트 ID·번호·*.run.app 주소 해시를 가짜 값으로 바꾼다."""
+    text = text.replace(project, FAKE_PROJECT)
+    if number:
+        text = text.replace(number, FAKE_NUMBER)
+    return re.sub(r"(https://[a-z0-9-]+?-)[a-z0-9]{10}(-[a-z]{2}\.a\.run\.app)", rf"\g<1>{FAKE_RUN_HASH}\g<2>", text)
+
+
+_NUMBER = ""
+
+
 def save(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    text = anonymize(json.dumps(data, ensure_ascii=False, indent=2), PROJECT, _NUMBER)
+    path.write_text(text, encoding="utf-8")
 
 
 def main() -> None:
+    global PROJECT, _NUMBER
+    if len(sys.argv) != 2:
+        sys.exit("사용법: python scripts/fetch_fixtures.py <실제 프로젝트 ID>")
+    PROJECT = sys.argv[1]
+    _NUMBER = gcloud_json("projects", "describe", PROJECT).get("projectNumber", "")
     for service, region, revisions in TARGETS:
         base = OUT / service
         svc = gcloud_json("run", "services", "describe", service, f"--region={region}")

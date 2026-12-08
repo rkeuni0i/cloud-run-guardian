@@ -24,21 +24,33 @@ flowchart LR
   U[방문자] -->|allUsers 호출 허용 · 의도된 공개| RUN
 ```
 
+## 배포 방법 두 가지
+
+| | A. GitHub 자동 배포 (기본) | B. 스크립트 배포 (`deploy/deploy.sh`) |
+|---|---|---|
+| 언제 | `main` 병합 → CI 통과 → 자동 | 사람이 명령 한 번 |
+| 인증 | GitHub OIDC → WIF (키 파일 없음) | 내 gcloud 로그인 |
+| 이미지 빌드 | GitHub Actions 러너 | Cloud Build (로컬 Docker 필요 없음) |
+| 필요한 권한 | WIF 풀 생성 + 서비스 계정 단위 IAM (`iam.workloadIdentityPoolAdmin`, `iam.serviceAccountAdmin`) | Cloud Run·Artifact Registry 관리, Cloud Build 실행 |
+| Terraform 변수 | `enable_github_deploy = true` | `enable_github_deploy = false` |
+
+교육 계정처럼 WIF 풀을 만들 수 없는 프로젝트는 B로 올리고, 권한을 받으면 변수만 `true` 로 바꿔 A로 넘어갑니다. 두 방법 모두 **이미지 digest 로 배포**하고 배포 뒤 공개 데모 모드인지 확인합니다.
+
 ## 처음 한 번: 인프라 만들기
 
-필요한 것: Terraform 1.6+, 대상 프로젝트의 소유자(또는 같은 권한) gcloud 로그인.
+필요한 것: Terraform 1.6+, 대상 프로젝트에 위 권한이 있는 gcloud 로그인.
 
 ```powershell
 cd deploy/terraform
 copy terraform.tfvars.example terraform.tfvars      # project_id 를 실제 값으로 (git 에 올라가지 않음)
-gcloud auth application-default login
+gcloud auth application-default login                # 또는 1시간짜리: $env:GOOGLE_OAUTH_ACCESS_TOKEN = (gcloud auth print-access-token)
 terraform init
 terraform plan -out demo.tfplan                     # 만들 자원 확인
 terraform apply demo.tfplan
 terraform output
 ```
 
-`terraform output` 값을 GitHub 저장소 변수로 넣습니다 (Settings → Secrets and variables → Actions → **Variables**):
+A를 쓰면 `terraform output` 값을 GitHub 저장소 변수로 넣습니다 (Settings → Secrets and variables → Actions → **Variables**):
 
 | 변수 | 값 |
 |---|---|
@@ -48,7 +60,15 @@ terraform output
 | `GCP_DEPLOY_SA` | `deployer_service_account` |
 | `GCP_IMAGE_REPO` | `image_repository` |
 
-키 파일·비밀 값은 없습니다. 그 뒤로는 `main` 에 병합될 때마다 CI 통과 후 자동 배포되고, Actions 탭에서 **Deploy demo → Run workflow** 로 직접 돌릴 수도 있습니다.
+B(스크립트 배포)는 GitHub 변수가 필요 없습니다. 커밋한 상태에서 실행하세요.
+
+```bash
+bash deploy/deploy.sh <PROJECT_ID>      # Cloud Build → digest 로 배포 → /api/info · /admin 확인
+```
+
+Cloud Build 에 올라가는 파일은 `.gcloudignore` 로 제한합니다 (`data/`·DB·비밀·`kb.local.yaml` 제외). 확인: `gcloud meta list-files-for-upload .`
+
+A(GitHub 자동 배포)는 키 파일·비밀 값이 없습니다. 그 뒤로는 `main` 에 병합될 때마다 CI 통과 후 자동 배포되고, Actions 탭에서 **Deploy demo → Run workflow** 로 직접 돌릴 수도 있습니다.
 
 ## 로컬에서 같은 컨테이너 돌려 보기
 

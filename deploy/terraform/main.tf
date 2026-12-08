@@ -4,10 +4,11 @@
 #   - Artifact Registry 저장소 (컨테이너 이미지, 최근 10개만 보관)
 #   - 실행 서비스 계정: 역할 없음 (데모는 클라우드를 읽지도 바꾸지도 않는다)
 #   - Cloud Run 서비스 guardian-demo: 누구나 호출(의도된 공개), 인스턴스 최대 2개, 0개까지 줄어듦
-#   - GitHub Actions 배포용 Workload Identity Federation: 키 파일 없이, 이 저장소의 main 브랜치만
-#   - 배포 서비스 계정: 이 Cloud Run 서비스 · 이 이미지 저장소 · 실행 계정 사용에만 권한
+#   - (enable_github_deploy = true 일 때) GitHub Actions 배포용 Workload Identity Federation:
+#     키 파일 없이, 이 저장소의 main 브랜치만 + 배포 서비스 계정(이 서비스·저장소·실행 계정 사용에만 권한)
 #
-# 이미지는 GitHub Actions(.github/workflows/deploy.yml)가 digest 로 배포한다.
+# 이미지는 GitHub Actions(.github/workflows/deploy.yml) 또는 deploy/deploy.sh(Cloud Build)가 digest 로 배포한다.
+# WIF 풀 생성·서비스 계정 단위 권한이 없는 프로젝트(예: 교육 계정)는 enable_github_deploy = false 로 두고 deploy.sh 를 쓴다.
 # Terraform 은 처음 만들 때 자리표시 이미지를 쓰고, 이후 이미지 변경은 무시한다 (lifecycle).
 
 terraform {
@@ -26,13 +27,18 @@ provider "google" {
 }
 
 locals {
-  apis = [
-    "run.googleapis.com",
-    "artifactregistry.googleapis.com",
-    "iam.googleapis.com",
-    "iamcredentials.googleapis.com", # WIF → 서비스 계정 토큰
-    "sts.googleapis.com",            # WIF 토큰 교환
-  ]
+  apis = concat(
+    [
+      "run.googleapis.com",
+      "artifactregistry.googleapis.com",
+      "iam.googleapis.com",
+    ],
+    var.enable_github_deploy ? [
+      "iamcredentials.googleapis.com", # WIF → 서비스 계정 토큰
+      "sts.googleapis.com",            # WIF 토큰 교환
+    ] : []
+  )
+  github = var.enable_github_deploy ? 1 : 0
 }
 
 resource "google_project_service" "apis" {
@@ -114,7 +120,7 @@ resource "google_cloud_run_v2_service" "demo" {
   }
 
   lifecycle {
-    # 이미지는 GitHub Actions 가 digest 로 배포한다
+    # 이미지는 GitHub Actions 또는 deploy/deploy.sh 가 digest 로 배포한다
     ignore_changes = [template[0].containers[0].image, client, client_version]
   }
   depends_on = [google_project_service.apis]
@@ -128,15 +134,17 @@ resource "google_cloud_run_v2_service_iam_member" "public" {
   member   = "allUsers"
 }
 
-# ------------------------------------------------------------------ GitHub Actions 배포 (키 파일 없음)
+# ------------------------------------------------------------------ GitHub Actions 배포 (키 파일 없음, enable_github_deploy 일 때만)
 resource "google_iam_workload_identity_pool" "github" {
+  count                     = local.github
   workload_identity_pool_id = "github"
   display_name              = "GitHub Actions"
   depends_on                = [google_project_service.apis]
 }
 
 resource "google_iam_workload_identity_pool_provider" "github" {
-  workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
+  count                              = local.github
+  workload_identity_pool_id          = google_iam_workload_identity_pool.github[0].workload_identity_pool_id
   workload_identity_pool_provider_id = "github-oidc"
   display_name                       = "GitHub OIDC"
   attribute_mapping = {
@@ -152,34 +160,39 @@ resource "google_iam_workload_identity_pool_provider" "github" {
 }
 
 resource "google_service_account" "deployer" {
+  count        = local.github
   account_id   = "guardian-deployer"
   display_name = "Guardian 배포 (GitHub Actions)"
   description  = "이미지 올리기 + guardian-demo 서비스 새 리비전 배포만"
 }
 
 resource "google_service_account_iam_member" "deployer_wif" {
-  service_account_id = google_service_account.deployer.name
+  count              = local.github
+  service_account_id = google_service_account.deployer[0].name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository/${var.github_repository}"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github[0].name}/attribute.repository/${var.github_repository}"
 }
 
 # 권한은 모두 '이 자원에만' 준다 (프로젝트 전체 역할 없음)
 resource "google_artifact_registry_repository_iam_member" "deployer_push" {
+  count      = local.github
   location   = google_artifact_registry_repository.guardian.location
   repository = google_artifact_registry_repository.guardian.repository_id
   role       = "roles/artifactregistry.writer"
-  member     = "serviceAccount:${google_service_account.deployer.email}"
+  member     = "serviceAccount:${google_service_account.deployer[0].email}"
 }
 
 resource "google_cloud_run_v2_service_iam_member" "deployer_run" {
+  count    = local.github
   name     = google_cloud_run_v2_service.demo.name
   location = var.region
   role     = "roles/run.developer"
-  member   = "serviceAccount:${google_service_account.deployer.email}"
+  member   = "serviceAccount:${google_service_account.deployer[0].email}"
 }
 
 resource "google_service_account_iam_member" "deployer_acts_as_runtime" {
+  count              = local.github
   service_account_id = google_service_account.demo_runtime.name
   role               = "roles/iam.serviceAccountUser"
-  member             = "serviceAccount:${google_service_account.deployer.email}"
+  member             = "serviceAccount:${google_service_account.deployer[0].email}"
 }

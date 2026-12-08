@@ -1,0 +1,23 @@
+# Cloud Build 에 올리는 파일 (gcloud builds submit) — .dockerignore 와 같게 유지. 로컬 데이터·비밀·실제 식별자는 올리지 않는다
+.git
+.github
+.claude
+data/
+*.db
+*.db-*
+.guardian_secret
+.env
+.env.*
+*client_secret*.json
+oauth-client*.json
+knowledge_base/kb.local.yaml
+handoff/
+archive/
+docs/
+deploy/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/

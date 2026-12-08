@@ -27,6 +27,12 @@ variable "github_repository" {
   default     = "rkeuni0i/cloud-run-guardian"
 }
 
+variable "enable_github_deploy" {
+  description = "GitHub Actions 키 없는 배포(WIF 풀 + 배포 계정)를 만들지. WIF 풀 생성·서비스 계정 단위 권한이 없으면 false 로 두고 deploy/deploy.sh 로 배포"
+  type        = bool
+  default     = true
+}
+
 variable "initial_image" {
   description = "처음 만들 때 쓰는 자리표시 이미지 (이후는 GitHub Actions 가 digest 로 배포)"
   type        = string

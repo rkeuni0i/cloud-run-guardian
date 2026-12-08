@@ -3,3 +3,4 @@ project_id = "<PROJECT_ID>"
 # region            = "asia-northeast3"
 # max_instances     = 2
 # github_repository = "rkeuni0i/cloud-run-guardian"
+# enable_github_deploy = false   # WIF 풀 생성 권한이 없으면 (교육 계정 등) → deploy/deploy.sh 로 배포

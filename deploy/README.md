@@ -1,0 +1,80 @@
+# 공개 데모 배포 (Cloud Run)
+
+누구나 열 수 있는 **읽기 전용 체험판**을 Cloud Run 에 올립니다.
+
+| 항목 | 공개 데모의 동작 |
+|---|---|
+| 데이터 | 실습 프로젝트 설정을 가짜 ID 로 바꾼 데모 데이터만 (클라우드 조회 없음) |
+| LLM · 웹 검색 | 끔 (규칙 기반 챗봇 + 지식베이스) — 요금·남용 없음 |
+| 변경 실행 | 없음. 승인하면 명령만 만들어 보여 줌 |
+| 닫힌 기능 | 로그인·가입·관리자·지식 후보·설정 폴더 업로드 (404) |
+| 방문자 분리 | 익명 쿠키로 방문자마다 분석·변경 요청·대화를 나눔 (이메일·이름 받지 않음) |
+| 저장 | 컨테이너 안 `/tmp` SQLite — 인스턴스가 바뀌면 사라짐 |
+| 권한 | 실행 서비스 계정에 **역할 없음** · 이미지는 digest 로 배포 · 인스턴스 최대 2개 |
+
+## 구성
+
+```mermaid
+flowchart LR
+  GH[GitHub main push] --> CI[CI 통과] --> D[Deploy demo 워크플로]
+  D -->|OIDC 토큰| WIF[Workload Identity Federation<br/>이 저장소 main 만]
+  WIF --> SA[guardian-deployer<br/>이 서비스·저장소에만 권한]
+  SA --> AR[(Artifact Registry)]
+  SA --> RUN[Cloud Run guardian-demo<br/>실행 계정 guardian-demo-run · 역할 없음]
+  U[방문자] -->|allUsers 호출 허용 · 의도된 공개| RUN
+```
+
+## 처음 한 번: 인프라 만들기
+
+필요한 것: Terraform 1.6+, 대상 프로젝트의 소유자(또는 같은 권한) gcloud 로그인.
+
+```powershell
+cd deploy/terraform
+copy terraform.tfvars.example terraform.tfvars      # project_id 를 실제 값으로 (git 에 올라가지 않음)
+gcloud auth application-default login
+terraform init
+terraform plan -out demo.tfplan                     # 만들 자원 확인
+terraform apply demo.tfplan
+terraform output
+```
+
+`terraform output` 값을 GitHub 저장소 변수로 넣습니다 (Settings → Secrets and variables → Actions → **Variables**):
+
+| 변수 | 값 |
+|---|---|
+| `GCP_PROJECT` | 프로젝트 ID |
+| `GCP_REGION` | `asia-northeast3` |
+| `GCP_WIF_PROVIDER` | `wif_provider` |
+| `GCP_DEPLOY_SA` | `deployer_service_account` |
+| `GCP_IMAGE_REPO` | `image_repository` |
+
+키 파일·비밀 값은 없습니다. 그 뒤로는 `main` 에 병합될 때마다 CI 통과 후 자동 배포되고, Actions 탭에서 **Deploy demo → Run workflow** 로 직접 돌릴 수도 있습니다.
+
+## 로컬에서 같은 컨테이너 돌려 보기
+
+```powershell
+docker build -t guardian-demo .
+docker run --rm -p 8080:8080 guardian-demo         # http://127.0.0.1:8080
+```
+
+## Guardian 으로 자기 자신 점검하기
+
+공개 데모는 일부러 공개했으므로 `--public` 으로 의도를 알려 줍니다.
+
+```powershell
+python -m guardian scan-live --project <PROJECT_ID> --public guardian-demo
+```
+
+전용 실행 계정(IAM-02), digest 배포(SUP-02), 평문 비밀 없음(DATA-01)이라 의도된 공개를 빼면 위반이 없어야 합니다.
+
+## 알려 둘 제한
+
+- 익명 방문자 분리는 쿠키 기준이라, 쿠키를 매번 새로 만드는 봇은 서버 메모리를 조금씩 씁니다. 인스턴스 최대 2개·메모리 512Mi 로 상한을 두고, 인스턴스가 바뀌면 초기화됩니다.
+- 조직 정책에 `iam.allowedPolicyMemberDomains`(도메인 제한 공유)가 있으면 `allUsers` 호출 허용이 거절됩니다. 그때는 공개 데모를 쓸 수 없고 관리자 확인이 필요합니다.
+
+## 지우기
+
+```powershell
+cd deploy/terraform
+terraform destroy          # API 는 끄지 않음 (같은 프로젝트의 다른 서비스 보호)
+```

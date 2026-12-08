@@ -1,0 +1,70 @@
+# 공개 데모 배포 — main 의 CI 가 통과하면 이미지를 만들어 Cloud Run(guardian-demo)에 digest 로 배포한다.
+# 인증: Workload Identity Federation (키 파일 없음). 인프라는 deploy/terraform 으로 먼저 만든다.
+# 필요한 저장소 변수 (Settings → Secrets and variables → Actions → Variables):
+#   GCP_PROJECT · GCP_REGION · GCP_WIF_PROVIDER · GCP_DEPLOY_SA · GCP_IMAGE_REPO   (terraform output 값)
+# 변수가 없으면 이 작업은 건너뛴다.
+name: Deploy demo
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write          # GitHub OIDC 토큰 → Google 임시 자격 증명
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: 공개 데모 배포
+    if: >-
+      vars.GCP_PROJECT != '' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: demo
+    env:
+      SERVICE: guardian-demo
+      REGION: ${{ vars.GCP_REGION }}
+      IMAGE: ${{ vars.GCP_IMAGE_REPO }}/guardian
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # CI 가 통과한 바로 그 커밋을 배포한다
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: 이미지 만들기 · 올리기
+        id: image
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          TAG="${IMAGE}:$(git rev-parse --short=12 HEAD)"
+          docker build -t "$TAG" .
+          docker push "$TAG"
+          # 태그는 바뀔 수 있으므로 digest 로 배포한다 (Guardian 규칙 SUP-02)
+          echo "ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$TAG")" >> "$GITHUB_OUTPUT"
+
+      - name: Cloud Run 배포
+        run: |
+          gcloud run deploy "$SERVICE" --image "${{ steps.image.outputs.ref }}" \
+            --region "$REGION" --project "${{ vars.GCP_PROJECT }}" --quiet
+
+      - name: 배포 확인 (공개 데모 모드로 떴는지)
+        run: |
+          URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "${{ vars.GCP_PROJECT }}" --format='value(status.url)')
+          curl -fsS "$URL/api/info" | python3 -c "import sys, json; d = json.load(sys.stdin); assert d['demo_only'] is True and not d['llm']['enabled'], d; print('ok', d['kb'])"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$URL/admin")" = "404"
+          echo "### 공개 데모: $URL" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,22 @@
+# 이미지에는 Dockerfile 이 COPY 하는 것만 들어가지만, 빌드 문맥에서도 민감한 파일은 아예 빼 둔다
+.git
+.github
+.claude
+data/
+*.db
+*.db-*
+.guardian_secret
+.env
+.env.*
+*client_secret*.json
+oauth-client*.json
+knowledge_base/kb.local.yaml
+handoff/
+archive/
+docs/
+deploy/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

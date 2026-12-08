@@ -27,3 +27,10 @@ venv/
 
 # 공개하지 않는 내부 식별자 (지식베이스 검증용)
 knowledge_base/kb.local.yaml
+
+# Terraform 상태·변수 (실제 프로젝트 ID 포함) — 올리지 않음
+deploy/terraform/.terraform/
+deploy/terraform/*.tfstate
+deploy/terraform/*.tfstate.*
+deploy/terraform/terraform.tfvars
+deploy/terraform/*.tfplan

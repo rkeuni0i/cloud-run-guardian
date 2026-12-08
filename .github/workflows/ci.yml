@@ -1,4 +1,4 @@
-# 테스트 + 지식베이스 검증 + 정적 분석(ruff: 버그·보안 규칙) + 의존성 취약점 검사 — push · PR 마다 실행
+# 테스트 + 지식베이스 검증 + 정적 분석(ruff: 버그·보안 규칙) + 의존성 취약점 검사 + 컨테이너·Terraform 검증 — push · PR 마다 실행
 # 클라우드 접속이 없다 (가짜 gcloud · 가짜 HTTP · 가짜 LLM). 비밀 값도 쓰지 않는다.
 name: CI
 
@@ -74,3 +74,39 @@ jobs:
       - run: pip install pip-audit==2.10.1
       - name: 알려진 취약점이 있으면 실패
         run: pip-audit -r requirements.txt --progress-spinner off
+
+  container:
+    name: 컨테이너 빌드 · 공개 데모 모드 확인
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 이미지 빌드
+        run: docker build -t guardian-demo:ci .
+      - name: 실행 후 확인 (데모 모드 · LLM 꺼짐 · 관리자 경로 404 · 비루트)
+        run: |
+          docker run -d --name demo -p 8080:8080 guardian-demo:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/api/info >/dev/null 2>&1 && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/api/info | python3 -c "import sys, json; d = json.load(sys.stdin); assert d['demo_only'] is True and not d['llm']['enabled'], d; print('ok', d['kb'])"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/admin)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = "200"
+          test "$(docker exec demo id -u)" = "10001"
+      - name: 실패 시 컨테이너 로그
+        if: failure()
+        run: docker logs demo || true
+
+  terraform:
+    name: Terraform 형식 · 문법 검증
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: deploy/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

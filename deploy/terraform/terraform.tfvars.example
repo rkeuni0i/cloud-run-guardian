@@ -1,0 +1,5 @@
+# 복사해서 terraform.tfvars 로 쓰세요 (terraform.tfvars 는 git 에 올리지 않음 — 실제 프로젝트 ID)
+project_id = "<PROJECT_ID>"
+# region            = "asia-northeast3"
+# max_instances     = 2
+# github_repository = "rkeuni0i/cloud-run-guardian"

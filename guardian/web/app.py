@@ -122,14 +122,20 @@ class ScopedAnalysisStore:
 
 def create_app(project: str, runner: Runner | None = None,
                runner_factory: Callable[[str], Runner] | None = None, llm=None, qa=None,
-               kb_admin: bool = True, changes=None, auth=None, accounts=None, executor=None) -> FastAPI:
+               kb_admin: bool = True, changes=None, auth=None, accounts=None, executor=None,
+               demo_only: bool = False, secure_cookies: bool = False) -> FastAPI:
     """runner / runner_factory: 테스트에서 가짜 gcloud 를 끼우기 위한 자리.
     llm: VertexGemini (없으면 규칙 기반 챗봇만 사용).
     qa: 지식 답변 에이전트(QAService). 없으면 llm 으로 만든다 (llm 도 없으면 지식베이스만 쓰는 모드).
     kb_admin: 로컬 모드(로그인 없음)에서 화면을 연 사람이 관리자인지.
-    auth: AuthConfig — 주면 Google 로그인 필수 · 사용자 본인 권한으로 조회 · 관리자는 이메일 목록으로."""
+    auth: AuthConfig — 주면 Google 로그인 필수 · 사용자 본인 권한으로 조회 · 관리자는 이메일 목록으로.
+    demo_only: 공개 데모 — 방문자별 익명 분리, 데모 데이터로만 조회, 계정·관리자·업로드 경로 닫음 (demo_mode.py)."""
     base_factory = runner_factory or ((lambda p: runner) if runner else cloud_runner)
     login = auth is not None
+    if demo_only:
+        if login or executor is not None:
+            raise ValueError("공개 데모는 로그인·실제 실행 없이만 켤 수 있어요.")
+        kb_admin = False
 
     def factory(p: str) -> Runner:
         """로그인했으면 그 사람 토큰으로 (읽기 전용 범위), 아니면 서버의 gcloud 로."""
@@ -257,7 +263,8 @@ def create_app(project: str, runner: Runner | None = None,
     app.state.changes = changes
     app.state.default_project = project
     app.state.agents = AgentService(factory, llm=agent_llm, qa=qa, changes=changes)
-    changes_api.register(app, changes, allowed_project, login=login, is_admin=is_admin)
+    # 공개 데모도 방문자(익명 ID)별로 자기 변경 요청만 보이게 로그인 모드처럼 나눈다
+    changes_api.register(app, changes, allowed_project, login=login or demo_only, is_admin=is_admin)
 
     # ------------------------------------------------------------ 로그인 · 관리자 · 탈퇴
     from . import auth_api
@@ -331,6 +338,9 @@ def create_app(project: str, runner: Runner | None = None,
                       local_admin=kb_admin, extra_summary=admin_extra)
     if auth_service:
         app.add_middleware(auth_api.AuthMiddleware, auth=auth_service)
+    if demo_only:
+        from .demo_mode import DemoGate
+        app.add_middleware(DemoGate, secure_cookie=secure_cookies)
 
     @app.post("/api/agent/run")
     def agent_run(body: AgentIn, request: Request) -> StreamingResponse:
@@ -367,7 +377,7 @@ def create_app(project: str, runner: Runner | None = None,
     @app.get("/api/info")
     def info() -> dict:
         pr = ctx.current()
-        return {"project": project, "readonly": True, "rules": 5,
+        return {"project": project, "readonly": True, "rules": 5, "demo_only": demo_only,
                 "upload_limits": {"files": MAX_FILES, "file_bytes": MAX_FILE_BYTES},
                 "llm": {"enabled": llm is not None, "model": getattr(llm, "model", None)},
                 "user": {"login": login, "email": pr.email if pr else None, "is_admin": is_admin()},

@@ -121,8 +121,13 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("--json", action="store_true", help="JSON으로 출력")
 
     web = sub.add_parser("web", help="웹 챗봇 화면 실행 (http://127.0.0.1:포트)")
-    web.add_argument("--project", required=True)
-    web.add_argument("--port", type=int, default=8000)
+    web.add_argument("--project", help="점검할 프로젝트 (--demo-only 가 아니면 필수)")
+    web.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")),
+                     help="포트 (기본 8000, 환경변수 PORT — Cloud Run 이 정해 줌)")
+    web.add_argument("--host", default=os.environ.get("GUARDIAN_HOST", "127.0.0.1"),
+                     help="듣는 주소 (기본 127.0.0.1 = 이 PC 만). 컨테이너에서는 0.0.0.0")
+    web.add_argument("--demo-only", action="store_true",
+                     help="공개 데모: 데모 데이터만 · LLM·로그인·실제 실행·업로드·관리자 없음 · 방문자별 분리")
     from .web.llm import add_llm_args
     add_llm_args(web, project_help="Vertex AI 를 부를(요금이 나가는) 프로젝트 (기본: --project)")
     web.add_argument("--no-llm", action="store_true", help="LLM 없이 규칙 기반 챗봇만 사용")
@@ -169,6 +174,17 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         from .web.app import create_app
+        if args.demo_only:
+            from .tools.demo import DEMO_PROJECT
+            base_url = (args.public_url or f"http://127.0.0.1:{args.port}").rstrip("/")
+            print(f"Cloud Run Guardian 공개 데모: {base_url} · 듣는 주소 {args.host}:{args.port}")
+            print("  데모 데이터만 · LLM 없음 · 로그인 없음 · 실제 실행 없음 (승인해도 명령만) · 업로드·관리자 닫힘")
+            app = create_app(DEMO_PROJECT, demo_only=True, secure_cookies=base_url.startswith("https://"))
+            uvicorn.run(app, host=args.host, port=args.port, log_level="warning", access_log=False)
+            return 0
+        if not args.project:
+            print("--project 가 필요해요 (또는 --demo-only)")
+            return 2
         llm = None
         if not args.no_llm:
             from .web.llm import VertexGemini
@@ -210,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         print("LLM: " + (f"Vertex AI {llm.model} · 위치 {llm.location} · 프로젝트 {llm.project} (호출한 만큼 요금)"
                          if llm else "없음 (규칙 기반 챗봇 · 지식베이스만)"))
         # access_log=False: 접속 IP·경로가 서버 로그에 남지 않게 (개인정보 최소 수집)
-        uvicorn.run(create_app(args.project, llm=llm, auth=auth, executor=executor), host="127.0.0.1", port=args.port,
+        uvicorn.run(create_app(args.project, llm=llm, auth=auth, executor=executor), host=args.host, port=args.port,
                     log_level="warning", access_log=False)
         return 0
     ctx = Context(public_services={x for x in args.public.split(",") if x})

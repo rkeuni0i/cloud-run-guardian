@@ -37,6 +37,14 @@ def _cookie(scope: Scope) -> str | None:
     return None
 
 
+def _https(scope: Scope) -> bool:
+    """브라우저가 https 로 왔는지. Cloud Run 은 앞단에서 TLS 를 끝내고 X-Forwarded-Proto 로 알려 준다.
+    (이 헤더를 꾸며도 쿠키가 더 엄격해질 뿐이라 믿어도 안전하다)"""
+    if scope.get("scheme") == "https":
+        return True
+    return any(k == b"x-forwarded-proto" and v.split(b",")[0].strip() == b"https" for k, v in scope.get("headers", []))
+
+
 class DemoGate:
     """닫힌 경로를 막고, 방문자별 익명 Principal 을 요청 문맥에 넣는다."""
 
@@ -62,7 +70,7 @@ class DemoGate:
         async def send_with_cookie(message):
             if new and message["type"] == "http.response.start":
                 attrs = f"{COOKIE}={visitor}; Path=/; Max-Age={COOKIE_MAX_AGE}; HttpOnly; SameSite=Lax"
-                if self.secure:
+                if self.secure or _https(scope):
                     attrs += "; Secure"
                 message.setdefault("headers", []).append((b"set-cookie", attrs.encode("latin-1")))
             await send(message)

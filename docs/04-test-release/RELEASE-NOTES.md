@@ -10,6 +10,7 @@
 
 ### 배포 구성 (`deploy/`)
 - Dockerfile(비루트 사용자), Terraform(Cloud Run · Artifact Registry · 권한 없는 실행 계정 · GitHub OIDC 배포 계정), GitHub Actions 배포 워크플로(키 파일 없음, 이미지 digest 로 배포, 배포 후 스모크 테스트). ([ADR-0010](../03-development/adr/0010-public-demo-mode.md))
+- GitHub 자동 배포(WIF)는 선택(`enable_github_deploy`). WIF 풀을 만들 권한이 없는 프로젝트는 `bash deploy/deploy.sh <PROJECT_ID>` 로 Cloud Build 빌드 → digest 배포 → 확인까지 한 번에 해요(로컬 Docker 필요 없음). Cloud Build 업로드는 `.gcloudignore` 로 데이터·비밀을 빼요.
 
 ### 알려진 제한
 - 익명 쿠키를 계속 새로 만드는 봇은 메모리 사용을 늘릴 수 있어요. 인스턴스 최대 2개 · 메모리 512Mi 로 비용 상한을 둬요.

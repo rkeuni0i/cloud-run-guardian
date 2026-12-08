@@ -667,7 +667,11 @@ function renderUserMenu(user) {
     state.demoOnly = !!info.demo_only;
     $("status-line").textContent = `${state.demoOnly ? "공개 데모 · 가짜 데이터 · 실제 변경 없음 · " : ""}조회만 함 · ${state.llm ? `AI ${state.llm}` : "AI 꺼짐 (규칙 기반)"} · 지식베이스 ${info.kb ? info.kb.entries : 0}개`;
     renderUserMenu(info.user || {});
-    if (state.demoOnly) document.querySelector(".file-btn").hidden = true;    // 공개 데모는 업로드를 받지 않음
+    if (state.demoOnly) {                                     // 공개 데모: 업로드 없음 · 안내 문구를 데모용으로
+      document.querySelector(".file-btn").hidden = true;
+      document.querySelectorAll("[data-real-only]").forEach((n) => { n.hidden = true; });
+      document.querySelectorAll("[data-demo-only]").forEach((n) => { n.hidden = false; });
+    }
   } catch { /* 무시 */ }
   announce(state.demoOnly
     ? "안녕하세요! **Cloud Run Guardian 공개 데모**예요. 실습 프로젝트 설정을 가짜 ID로 바꾼 데이터로 동작하고, 실제 클라우드는 바꾸지 않아요. 위의 **[5대 위험 점검]**을 누르거나 \"방화벽 로깅은 왜 켜야 해?\"처럼 물어보세요."

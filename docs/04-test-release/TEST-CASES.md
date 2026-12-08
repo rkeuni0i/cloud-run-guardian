@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 기준 | 2026-12-02 |
-| 자동 테스트 | `python -m pytest -q` → **294개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 (`.github/workflows/ci.yml`) |
+| 자동 테스트 | `python -m pytest -q` → **295개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
 | 수동 테스트 | 아래 TC 표. 결과: ✅ 통과 · ❌ 실패 · ⏸ 보류(전제 조건 미충족) · ⬜ 미실행 |
 | 환경 | 로그인 모드 `127.0.0.1:8765` (실제 프로젝트 sample-project-01, 실제 실행 기본) / 확인용 `127.0.0.1:8799` (로컬 모드·데모 데이터) |
 
@@ -22,7 +22,7 @@
 | `test_execute.py` | 12 | 실행기: 허용 명령·금지 플래그·가장 강제, 재점검(오류 시 `unverified`), 롤백, 가장 권한 없을 때 실행 안 함, 중복 요청 방지·정리, 재검토(승인 대기·실행 후), 채번 |
 | `test_rest.py` | 12 | REST 조회: 쓰기·다른 주소 거부, 값 검사, 토큰은 헤더로만, 페이지 이어 받기, gcloud 와 같은 결과 모양, 오류 분류, 사용량 프로젝트 재시도(동시 요청), 토큰 갱신 |
 | `test_qa.py` | 42 | 지식 검색·적합성·내부 정보 제거·후보 합치기·승인·사용 횟수 |
-| `test_kb.py` | 16 | 지식베이스 형식·검증·내부 식별자 |
+| `test_kb.py` | 17 | 지식베이스 형식·검증·내부 식별자 (kb.local.yaml 포함) |
 | `test_llm.py` · `test_llm_config.py` | 7 · 10 | Vertex 호출 형식, 기본 모델, 토큰 타임아웃, 오류 안내 |
 | `test_auth.py` | 34 | 로그인(OIDC 검증), 가입·만 14세 미만, 세션·쿠키(포트별), 사용자 분리, 관리자, 최근 로그인, 실제 실행 승인 권한, 탈퇴 파기, 해시 체인 v2, CSRF |
 | `test_web.py` | 19 | API 기본 동작, CSRF, 업로드, 보안 헤더 |

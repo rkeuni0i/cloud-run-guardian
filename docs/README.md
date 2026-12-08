@@ -25,7 +25,8 @@
 
 | 문서 | 내용 |
 |---|---|
-| [README (저장소)](../README.md) | 소개, 빠른 시작, 명령어 |
+| [README (저장소)](../README.md) | 소개, 핵심 설계 결정, 결과, 1분 데모 |
+| [사용 설명서](USAGE.md) | 명령어·옵션·에이전트별 동작 (예전 README 본문) |
 | [코딩 · Git 컨벤션](03-development/CONVENTIONS.md) | Python·JS·테스트·지식베이스 규칙, 브랜치·커밋 |
 | [PR 템플릿](../.github/pull_request_template.md) | 보안·개인정보 체크리스트 포함 |
 | [ADR 목록](03-development/adr/README.md) | 중요한 기술 결정 9건 |
@@ -34,7 +35,7 @@
 
 | 문서 | 내용 |
 |---|---|
-| [테스트 케이스 · QA 시트](04-test-release/TEST-CASES.md) | 자동 테스트 294개 구성, 수동 TC와 결과, 지식 답변 평가 기록 |
+| [테스트 케이스 · QA 시트](04-test-release/TEST-CASES.md) | 자동 테스트 295개 구성, 수동 TC와 결과, 지식 답변 평가 기록 |
 | [배포 계획서 · 런북](04-test-release/RELEASE-PLAN-RUNBOOK.md) | 배포 전 확인, 순서, 설정 값, 실제 실행 켜기, 롤백 |
 | [릴리즈 노트](04-test-release/RELEASE-NOTES.md) | v2.0 새 기능·개선·버그 수정·알려진 제한 |
 

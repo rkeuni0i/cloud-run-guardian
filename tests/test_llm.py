@@ -34,13 +34,13 @@ def call(name, **args):
 
 def setup(script):
     fake_llm, fake_gcloud = FakeLLM(script), FakeGcloud()
-    c = TestClient(create_app("iceu-songpa04", runner=fake_gcloud, llm=fake_llm))
+    c = TestClient(create_app("sample-project-01", runner=fake_gcloud, llm=fake_llm))
     demo = c.post("/api/analyze/demo", json={"analysis_id": "", "public": []}).json()
     return c, fake_llm, demo
 
 
 def chat(c, message, demo=None, **extra):
-    body = {"message": message, "project": "iceu-songpa04", "analysis_id": demo and demo["analysis_id"], **extra}
+    body = {"message": message, "project": "sample-project-01", "analysis_id": demo and demo["analysis_id"], **extra}
     r = c.post("/api/chat", json=body)
     assert r.status_code == 200, r.text
     return r.json()

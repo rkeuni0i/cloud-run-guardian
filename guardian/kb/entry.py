@@ -108,7 +108,7 @@ def parse_entry(text: str, path: Path | None = None) -> KBEntry:
     if not m:
         raise EntryError("맨 위에 --- 로 감싼 YAML 머리말이 없습니다")
     try:
-        meta = yaml.load(m.group(1), Loader=_YAML_LOADER) or {}
+        meta = yaml.load(m.group(1), Loader=_YAML_LOADER) or {}  # noqa: S506 — _YAML_LOADER 는 SafeLoader(CSafeLoader)
     except yaml.YAMLError as e:
         raise EntryError(f"YAML 머리말을 읽을 수 없습니다: {e}") from None
     if not isinstance(meta, dict):

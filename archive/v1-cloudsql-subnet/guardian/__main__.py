@@ -5,8 +5,8 @@
   python -m guardian scan tests/fixtures/cafe-core --public cafe-core --json
 
   # 프로젝트 전체를 gcloud 로 실시간 조회해 점검 + 보안 점수 (읽기 전용)
-  python -m guardian scan-live --project iceu-songpa04 --public cafe-core,gemini-chat
-  python -m guardian scan-live --project iceu-songpa04 --json
+  python -m guardian scan-live --project sample-project-01 --public cafe-core,gemini-chat
+  python -m guardian scan-live --project sample-project-01 --json
 """
 from __future__ import annotations
 

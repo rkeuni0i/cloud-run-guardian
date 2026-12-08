@@ -25,7 +25,7 @@ flowchart LR
     TOOLS["툴 계층\ncollect_inventory · check ×31 · 규칙 엔진 5"]
     EXE["GcloudExecutor\n허용 명령만 · 가장 강제"]
     DB[("SQLite data/guardian.db\n요청·승인·감사·체크포인트·후보·회원")]
-    KB[["knowledge_base/*.md\n지식베이스 원본 77개"]]
+    KB[["knowledge_base/*.md\n지식베이스 원본 82개"]]
   end
 
   subgraph Google["Google Cloud"]

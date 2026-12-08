@@ -30,10 +30,9 @@ from urllib.parse import urlencode
 
 import httpx
 
-from .. import context as ctx
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-TOKEN_URL = "https://oauth2.googleapis.com/token"
+TOKEN_URL = "https://oauth2.googleapis.com/token"  # noqa: S105 — 주소
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 READ_ONLY_SCOPE = "https://www.googleapis.com/auth/cloud-platform.read-only"
 RUN_READ_SCOPE = "https://www.googleapis.com/auth/run.readonly"
@@ -114,7 +113,7 @@ class GoogleOAuth:
     def revoke(self, token: str) -> None:
         try:
             self.http_post(REVOKE_URL, data={"token": token}, timeout=10)
-        except Exception:  # noqa: BLE001 — 철회 실패해도 서버 쪽 세션은 이미 지움 (토큰은 최대 1시간 뒤 만료)
+        except Exception:  # noqa: BLE001, S110 — 철회 실패해도 서버 쪽 세션은 이미 지움 (토큰은 최대 1시간 뒤 만료)
             pass
 
 

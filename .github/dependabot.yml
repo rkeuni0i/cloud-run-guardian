@@ -1,0 +1,15 @@
+# 의존성 업데이트 PR 을 매주 만든다 (보안 업데이트는 GitHub 이 바로 만든다)
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      langchain:
+        patterns: ["langgraph*", "langchain*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

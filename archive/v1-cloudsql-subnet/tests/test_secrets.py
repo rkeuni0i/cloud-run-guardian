@@ -32,7 +32,7 @@ def test_non_secret_values(value):
     ("GEMINI_API_KEY", "AQ.Anything", True),   # 새 키 형식 — 이름으로 잡아야 함
     ("DB_PASSWORD", "x", True),
     ("JWT_SECRET", "x", True),
-    ("PROJECT_ID", "iceu-songpa04", False),
+    ("PROJECT_ID", "sample-project-01", False),
     ("PUBLIC_URL", "https://example.run.app", False),
     ("API_KEY", "", False),                    # 빈 값은 비밀 아님
     ("SOMETHING", FAKE_GOOGLE_KEY, True),      # 이름이 평범해도 값이 키 형태면 탐지

@@ -9,7 +9,7 @@
       "run.googleapis.com/ingress-status": "all",
       "run.googleapis.com/maxScale": "100",
       "run.googleapis.com/operation-id": "e28a1afb-a987-4626-bd1f-8bfbd1e5f2de",
-      "run.googleapis.com/urls": "[\"https://minutes-agent-1023774050723.us-central1.run.app\",\"https://minutes-agent-wnycjlk2da-uc.a.run.app\"]",
+      "run.googleapis.com/urls": "[\"https://minutes-agent-987654321098.us-central1.run.app\",\"https://minutes-agent-abcd1234ef-uc.a.run.app\"]",
       "serving.knative.dev/creator": "student@example.com",
       "serving.knative.dev/lastModifier": "student@example.com"
     },
@@ -19,9 +19,9 @@
       "cloud.googleapis.com/location": "us-central1"
     },
     "name": "minutes-agent",
-    "namespace": "1023774050723",
+    "namespace": "987654321098",
     "resourceVersion": "AAZghYKVUb4",
-    "selfLink": "/apis/serving.knative.dev/v1/namespaces/1023774050723/services/minutes-agent",
+    "selfLink": "/apis/serving.knative.dev/v1/namespaces/987654321098/services/minutes-agent",
     "uid": "985c05b0-d382-4202-b768-e642be21830a"
   },
   "spec": {
@@ -49,18 +49,18 @@
               },
               {
                 "name": "PUBLIC_URL",
-                "value": "https://minutes-agent-wnycjlk2da-uc.a.run.app"
+                "value": "https://minutes-agent-abcd1234ef-uc.a.run.app"
               },
               {
                 "name": "GOOGLE_CLOUD_PROJECT",
-                "value": "iceu-songpa04"
+                "value": "sample-project-01"
               },
               {
                 "name": "GOOGLE_CLOUD_LOCATION",
                 "value": "global"
               }
             ],
-            "image": "us-central1-docker.pkg.dev/iceu-songpa04/agents/minutes-agent:20261118-132428",
+            "image": "us-central1-docker.pkg.dev/sample-project-01/agents/minutes-agent:20261118-132428",
             "ports": [
               {
                 "containerPort": 8080,
@@ -84,7 +84,7 @@
           }
         ],
         "sandboxes": {},
-        "serviceAccountName": "agent-runtime@iceu-songpa04.iam.gserviceaccount.com",
+        "serviceAccountName": "agent-runtime@sample-project-01.iam.gserviceaccount.com",
         "timeoutSeconds": 900
       }
     },
@@ -97,7 +97,7 @@
   },
   "status": {
     "address": {
-      "url": "https://minutes-agent-wnycjlk2da-uc.a.run.app"
+      "url": "https://minutes-agent-abcd1234ef-uc.a.run.app"
     },
     "conditions": [
       {
@@ -126,6 +126,6 @@
         "revisionName": "minutes-agent-00002-2pk"
       }
     ],
-    "url": "https://minutes-agent-wnycjlk2da-uc.a.run.app"
+    "url": "https://minutes-agent-abcd1234ef-uc.a.run.app"
   }
 }

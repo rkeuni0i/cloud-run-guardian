@@ -12,7 +12,7 @@
 
 - [ ] `python -m pytest -q` 전부 통과 (294개) — 또는 GitHub 의 CI 가 초록색인지 확인
 - [ ] `python -m guardian kb validate` 통과
-- [ ] `python -m guardian llm-check --project iceu-songpa04` 성공 (Vertex AI 연결)
+- [ ] `python -m guardian llm-check --project <PROJECT_ID>` 성공 (Vertex AI 연결)
 - [ ] `data/guardian.db` 백업 (아래 2절)
 - [ ] OAuth 클라이언트 JSON 위치 확인 (**내용을 화면·채팅·문서에 붙여 넣지 않기** — `client_secret` 포함)
 - [ ] 처리방침 빈칸 환경변수 설정 여부 (`GUARDIAN_OPERATOR`, `GUARDIAN_CPO_NAME`, `GUARDIAN_CPO_TITLE`, `GUARDIAN_CPO_CONTACT`)
@@ -28,7 +28,7 @@ pip install -r requirements.txt
 # 4) 서버 시작 (로그인 모드, 실제 실행 기본 · 비상 시 --dry-run)
 $env:GUARDIAN_OAUTH_CLIENT_FILE = "C:\경로\client_secret_….json"
 $env:GUARDIAN_ADMINS = "관리자@example.com"
-python -m guardian web --project iceu-songpa04 --port 8765
+python -m guardian web --project <PROJECT_ID> --port 8765
 ```
 
 - **DB 마이그레이션**: 별도 스크립트 없음. 서버가 시작할 때 `audit_log`(`content_hash`, `erased_at`)·`users`(`guardian_verify_method`, `guardian_verify_note`) 컬럼을 자동 추가합니다. 예전 감사 기록(v1)도 그대로 검증됩니다.
@@ -69,7 +69,7 @@ python -m guardian web --project iceu-songpa04 --port 8765
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
-| ① | 실행 계정 `guardian-executor@iceu-songpa04.iam.gserviceaccount.com` 만들기 | ✅ 2026-12-02 |
+| ① | 실행 계정 `guardian-executor@<PROJECT_ID>.iam.gserviceaccount.com` 만들기 | ✅ 2026-12-02 |
 | ② | 역할 `roles/compute.securityAdmin` 부여 | ✅ |
 | ③ | 역할 `roles/serviceusage.serviceUsageAdmin` 부여 | ✅ |
 | ④ | 서버 운영자 계정에 이 실행 계정 가장 권한(`roles/iam.serviceAccountTokenCreator`) | ✅ 2026-12-02 프로젝트 관리자(Owner)가 서비스 계정 수준에 부여 · **조건: 48시간 후 만료** (`request.time < 2026-12-04T02:02:00Z`, 한국 시간 12-04 11:02) · 가장 확인 통과 |
@@ -79,24 +79,24 @@ python -m guardian web --project iceu-songpa04 --port 8765
 ④ 요청 내용 (관리자가 실행):
 
 ```powershell
-gcloud iam service-accounts add-iam-policy-binding guardian-executor@iceu-songpa04.iam.gserviceaccount.com `
-  --member="user:<운영자 이메일>" --role="roles/iam.serviceAccountTokenCreator" --project=iceu-songpa04
+gcloud iam service-accounts add-iam-policy-binding guardian-executor@<PROJECT_ID>.iam.gserviceaccount.com `
+  --member="user:<운영자 이메일>" --role="roles/iam.serviceAccountTokenCreator" --project=<PROJECT_ID>
 ```
 
-④ 부여 확인 (조회만): `gcloud auth print-access-token --impersonate-service-account=guardian-executor@iceu-songpa04.iam.gserviceaccount.com` 가 토큰을 출력하면 완료. 반영까지 몇 분 걸릴 수 있음.
+④ 부여 확인 (조회만): `gcloud auth print-access-token --impersonate-service-account=guardian-executor@<PROJECT_ID>.iam.gserviceaccount.com` 가 토큰을 출력하면 완료. 반영까지 몇 분 걸릴 수 있음.
 
 ④의 대안(관리자 응답이 없을 때만, 승인 필요): 운영자 계정이 가진 프로젝트 IAM 관리 권한으로 **프로젝트 수준**에 부여하되, IAM 조건으로 이 실행 계정에만 적용합니다. 적용 전에 조건이 서비스 계정 가장에 실제로 걸리는지 콘솔의 IAM 조건 미리보기로 확인합니다.
 
 ```powershell
-gcloud projects add-iam-policy-binding iceu-songpa04 `
+gcloud projects add-iam-policy-binding <PROJECT_ID> `
   --member="user:<운영자 이메일>" --role="roles/iam.serviceAccountTokenCreator" `
-  --condition='expression=resource.name == "projects/-/serviceAccounts/guardian-executor@iceu-songpa04.iam.gserviceaccount.com",title=guardian-executor-only'
+  --condition='expression=resource.name == "projects/-/serviceAccounts/guardian-executor@<PROJECT_ID>.iam.gserviceaccount.com",title=guardian-executor-only'
 ```
 
-④ 이후: 실제 실행이 기본이라 옵션 없이 켜면 됩니다 (`--project` 가 실행 대상). 시작 화면에 `실행 계정 가장 확인 (iceu-songpa04): 가능` 이 나와야 합니다.
+④ 이후: 실제 실행이 기본이라 옵션 없이 켜면 됩니다 (`--project` 가 실행 대상). 시작 화면에 `실행 계정 가장 확인 (<PROJECT_ID>): 가능` 이 나와야 합니다.
 
 ```powershell
-python -m guardian web --project iceu-songpa04 --port 8765
+python -m guardian web --project <PROJECT_ID> --port 8765
 ```
 
 → 방화벽 로그 변경 요청 1건으로 TC-CR-05 실행 (승인은 사용자가 직접).
@@ -108,7 +108,7 @@ python -m guardian web --project iceu-songpa04 --port 8765
 | 새 버전 화면·API 오류 | 서버 멈춤 → 이전 코드 폴더로 교체 → `data\guardian.db.bak-…` 복원 → 재시작 (Git 도입 후에는 이전 커밋으로) |
 | 실제 실행을 멈추고 싶음 | `--dry-run` 으로 재시작 → 승인해도 명령만 생성 |
 | 실행된 변경 되돌리기 | 실패 시 자동 롤백(승인 때 보여 준 단계). 성공한 변경을 되돌리려면 반대 변경 요청을 새로 만들어 승인 |
-| 실행 계정 자체 제거 (승인 필요) | `gcloud projects remove-iam-policy-binding …` 로 역할 2개(및 ④) 제거 → `gcloud iam service-accounts delete guardian-executor@iceu-songpa04.iam.gserviceaccount.com` |
+| 실행 계정 자체 제거 (승인 필요) | `gcloud projects remove-iam-policy-binding …` 로 역할 2개(및 ④) 제거 → `gcloud iam service-accounts delete guardian-executor@<PROJECT_ID>.iam.gserviceaccount.com` |
 | DB 손상 | 백업 복원. 지식베이스 원본은 Markdown이라 영향 없음 (인덱스는 다시 만들어짐) |
 
 ## 7. 외부 공개 전 (Phase 7) 추가로 할 일

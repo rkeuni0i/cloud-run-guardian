@@ -28,7 +28,7 @@ class FakeGcloud:
         if self.fail:
             raise RuntimeError("Reauthentication failed")
         if args[:2] == ["projects", "list"]:
-            return [{"projectId": "iceu-songpa04", "name": "iceu-songpa04"},
+            return [{"projectId": "sample-project-01", "name": "sample-project-01"},
                     {"projectId": "other-project-01", "name": "Other"}]
         if args[:3] == ["run", "services", "list"]:
             return list(self.services.values())
@@ -41,7 +41,7 @@ class FakeGcloud:
 
 def client(fake=None):
     fake = fake or FakeGcloud()
-    return TestClient(create_app("iceu-songpa04", runner=fake)), fake
+    return TestClient(create_app("sample-project-01", runner=fake)), fake
 
 
 def chat(c, message, public=()):
@@ -137,14 +137,14 @@ def nodes(tree):
 def test_projects_list_and_unknown_project_rejected():
     c, _ = client()
     ids = [p["id"] for p in c.get("/api/projects").json()["items"]]
-    assert ids == ["iceu-songpa04", "other-project-01"]
+    assert ids == ["sample-project-01", "other-project-01"]
     r = c.post("/api/analyze/project", json={"project": "not-my-project", "public": []})
     assert r.status_code == 400
 
 
 def test_analyze_project_builds_category_tree():
     c, fake = client()
-    g = c.post("/api/analyze/project", json={"project": "iceu-songpa04", "public": []}).json()["graph"]
+    g = c.post("/api/analyze/project", json={"project": "sample-project-01", "public": []}).json()["graph"]
     assert g["kind"] == "root" and [x["category"] for x in g["children"]] == ["IAM", "NETWORK", "DATA", "SUPPLY", "OPS"]
     # 프로젝트 → 영역 → 규칙 → 서비스
     iam01 = next(n for n in nodes(g) if n["id"] == "r-IAM-01")

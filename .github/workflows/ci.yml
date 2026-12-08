@@ -1,4 +1,4 @@
-# 테스트 + 지식베이스 검증 — push · PR 마다 실행
+# 테스트 + 지식베이스 검증 + 정적 분석(ruff: 버그·보안 규칙) + 의존성 취약점 검사 — push · PR 마다 실행
 # 클라우드 접속이 없다 (가짜 gcloud · 가짜 HTTP · 가짜 LLM). 비밀 값도 쓰지 않는다.
 name: CI
 
@@ -48,3 +48,29 @@ jobs:
         env:
           GUARDIAN_DB: ${{ runner.temp }}/guardian-ci.db    # 테스트가 저장소 안 data/ 에 쓰지 않게
         run: python -m pytest -q
+
+  lint:
+    name: 정적 분석 (ruff · 버그 + 보안 규칙)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.14.14
+      - name: ruff (설정 pyproject.toml)
+        run: ruff check . --output-format=github
+
+  audit:
+    name: 의존성 취약점 검사 (pip-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit==2.10.1
+      - name: 알려진 취약점이 있으면 실패
+        run: pip-audit -r requirements.txt --progress-spinner off

@@ -167,11 +167,11 @@ def test_similar_questions_merge_into_one_candidate():
 
 def test_internal_names_never_reach_web_search():
     search = FakeSearch()
-    s = svc(llm=FakeText(relevance=None), search=search, projects=["iceu-songpa04"],
+    s = svc(llm=FakeText(relevance=None), search=search, projects=["sample-project-01"],
             extra_terms=lambda: (["billing-api"], []))
-    out = s.ask("iceu-songpa04 의 cafe-core 랑 billing-api 를 student@example.com 계정으로 10.1.2.3 에서 호출하려면?")
+    out = s.ask("sample-project-01 의 cafe-core 랑 billing-api 를 student@example.com 계정으로 10.1.2.3 에서 호출하려면?")
     q = search.queries[0]
-    for secret in ("iceu-songpa04", "cafe-core", "billing-api", "songpa04", "iceu.kr", "10.1.2.3"):
+    for secret in ("sample-project-01", "cafe-core", "billing-api", "example.edu", "10.1.2.3"):
         assert secret not in q
     assert "<PROJECT_ID>" in q and "<SERVICE>" in q and "<EMAIL>" in q and "<IP>" in q
     assert set(out["redacted"]) >= {"내부 이름", "이메일", "IP 주소"}
@@ -236,8 +236,8 @@ def test_redactor_patterns(text, must_not, must):
 
 
 def test_redactor_replaces_longer_names_first_and_labels_projects():
-    r = Redactor(["cafe-core", "cafe-core-api", "iceu.kr"], projects=["iceu-songpa04"])
-    out = r.redact("cafe-core-api 와 cafe-core, iceu-songpa04, iceu.kr").text
+    r = Redactor(["cafe-core", "cafe-core-api", "example.edu"], projects=["sample-project-01"])
+    out = r.redact("cafe-core-api 와 cafe-core, sample-project-01, example.edu").text
     assert out == "<SERVICE> 와 <SERVICE>, <PROJECT_ID>, <DOMAIN>"
     assert Redactor(["core"]).redact("cafe-core 는 core 와 다름").text == "cafe-core 는 <SERVICE> 와 다름"
 
@@ -281,7 +281,7 @@ def test_approve_edited_uses_admin_edits(kb_copy):
 
 @pytest.mark.parametrize("kwargs, msg", [
     ({"sources": ()}, "url"),                                        # ⑤ learned 는 출처 URL 필수
-    ({"q": "iceu-songpa04 의 타임아웃은?"}, "iceu-songpa04"),           # ④ 내부 식별자 금지
+    ({"q": "sample-project-01 의 타임아웃은?"}, "sample-project-01"),           # ④ 내부 식별자 금지
 ])
 def test_approval_blocked_by_kb_validation(kb_copy, kwargs, msg):
     s = svc(root=kb_copy)
@@ -308,9 +308,9 @@ def test_decision_rules(kb_copy):
 
 
 def test_leave_question_saves_redacted_question_without_answer():
-    s = svc(projects=["iceu-songpa04"])
-    c = s.leave_question("iceu-songpa04 프로젝트 비용 알림은 어디서 봐?")
-    assert c.answer == "" and "iceu-songpa04" not in c.question and c.status == "pending"
+    s = svc(projects=["sample-project-01"])
+    c = s.leave_question("sample-project-01 프로젝트 비용 알림은 어디서 봐?")
+    assert c.answer == "" and "sample-project-01" not in c.question and c.status == "pending"
 
 
 def test_parse_json_accepts_fenced_output():
@@ -322,7 +322,7 @@ def test_parse_json_accepts_fenced_output():
 # ------------------------------------------------------------------ 웹 API
 def app_client(qa=None, **kw):
     qa = qa or svc(llm=FakeText(relevance=None), search=FakeSearch())
-    return TestClient(create_app("iceu-songpa04", runner=FakeGcloud(), qa=qa, **kw)), qa
+    return TestClient(create_app("sample-project-01", runner=FakeGcloud(), qa=qa, **kw)), qa
 
 
 def test_api_ask_and_entries():
@@ -394,12 +394,12 @@ def test_api_leave_question_needs_csrf():
 
 # ------------------------------------------------------------------ 챗봇 연결
 def test_rule_based_chat_routes_questions_to_qa():
-    c = TestClient(create_app("iceu-songpa04", runner=FakeGcloud(), qa=svc()))
-    out = c.post("/api/chat", json={"message": "TLS가 뭐야?", "project": "iceu-songpa04"}).json()
+    c = TestClient(create_app("sample-project-01", runner=FakeGcloud(), qa=svc()))
+    out = c.post("/api/chat", json={"message": "TLS가 뭐야?", "project": "sample-project-01"}).json()
     block = out["messages"][0]
     assert block["type"] == "qa" and block["source"] == "kb" and block["citations"][0]["id"] == "study-tls"
     # 규칙 ID 를 직접 물으면 기존처럼 규칙 설명 카드
-    out = c.post("/api/chat", json={"message": "IAM-02가 뭐야?", "project": "iceu-songpa04"}).json()
+    out = c.post("/api/chat", json={"message": "IAM-02가 뭐야?", "project": "sample-project-01"}).json()
     assert out["messages"][0]["type"] == "rule"
 
 
@@ -407,10 +407,10 @@ def test_knowledge_question_works_without_gcloud_login():
     """gcloud 로그인이 만료돼도 지식 질문은 답한다 ('tls' 같은 영단어로 서비스 목록 조회가 실패해도)."""
     def broken_gcloud(args):
         raise RuntimeError("You do not currently have an active account selected")
-    c = TestClient(create_app("iceu-songpa04", runner=broken_gcloud, qa=svc()))
-    out = c.post("/api/chat", json={"message": "TLS가 뭐야?", "project": "iceu-songpa04"}).json()
+    c = TestClient(create_app("sample-project-01", runner=broken_gcloud, qa=svc()))
+    out = c.post("/api/chat", json={"message": "TLS가 뭐야?", "project": "sample-project-01"}).json()
     assert out["messages"][0]["type"] == "qa" and out["messages"][0]["source"] == "kb"
-    out = c.post("/api/chat", json={"message": "cafe-core 점검해줘", "project": "iceu-songpa04"}).json()
+    out = c.post("/api/chat", json={"message": "cafe-core 점검해줘", "project": "sample-project-01"}).json()
     assert out["messages"][0]["type"] == "error"          # 점검 요청은 여전히 gcloud 오류를 알려 줌
 
 
@@ -418,8 +418,8 @@ def test_llm_chat_ask_knowledge_tool_shows_qa_block():
     """지식 질문만 하면 답변 카드를 바로 돌려준다 — 마무리 문장을 위한 Gemini 호출을 한 번 더 하지 않는다."""
     from test_llm import FakeLLM, call
     fake = FakeLLM([call("ask_knowledge", question="TLS가 뭐야?"), [{"text": "이 문장은 쓰이지 않아요."}]])
-    c = TestClient(create_app("iceu-songpa04", runner=FakeGcloud(), llm=fake, qa=svc()))
-    out = c.post("/api/chat", json={"message": "TLS가 뭐야?", "project": "iceu-songpa04"}).json()
+    c = TestClient(create_app("sample-project-01", runner=FakeGcloud(), llm=fake, qa=svc()))
+    out = c.post("/api/chat", json={"message": "TLS가 뭐야?", "project": "sample-project-01"}).json()
     assert out["engine"] == "llm" and [m["type"] for m in out["messages"]] == ["qa"]
     qa = out["messages"][0]
     assert qa["source"] == "kb" and qa["citations"][0]["id"] == "study-tls"
@@ -430,8 +430,8 @@ def test_llm_chat_ask_knowledge_keeps_text_said_with_the_call():
     from test_llm import FakeLLM
     parts = [{"text": "지식베이스에서 찾아볼게요."}, {"functionCall": {"name": "ask_knowledge", "args": {"question": "TLS가 뭐야?"}}}]
     fake = FakeLLM([parts])
-    c = TestClient(create_app("iceu-songpa04", runner=FakeGcloud(), llm=fake, qa=svc()))
-    out = c.post("/api/chat", json={"message": "TLS가 뭐야?", "project": "iceu-songpa04"}).json()
+    c = TestClient(create_app("sample-project-01", runner=FakeGcloud(), llm=fake, qa=svc()))
+    out = c.post("/api/chat", json={"message": "TLS가 뭐야?", "project": "sample-project-01"}).json()
     assert [m["type"] for m in out["messages"]] == ["text", "qa"] and len(fake.calls) == 1
 
 
@@ -439,8 +439,8 @@ def test_llm_chat_other_tools_still_get_final_answer():
     """지식 질문 말고 다른 도구도 썼으면 기존처럼 Gemini 가 결과를 정리해 답한다."""
     from test_llm import FakeLLM, call
     fake = FakeLLM([call("list_rules"), call("ask_knowledge", question="TLS가 뭐야?"), [{"text": "정리했어요."}]])
-    c = TestClient(create_app("iceu-songpa04", runner=FakeGcloud(), llm=fake, qa=svc()))
-    out = c.post("/api/chat", json={"message": "규칙이랑 TLS 알려줘", "project": "iceu-songpa04"}).json()
+    c = TestClient(create_app("sample-project-01", runner=FakeGcloud(), llm=fake, qa=svc()))
+    out = c.post("/api/chat", json={"message": "규칙이랑 TLS 알려줘", "project": "sample-project-01"}).json()
     assert out["messages"][0] == {"type": "text", "text": "정리했어요."} and len(fake.calls) == 3
     resp = fake.calls[2][-1]["parts"][0]["functionResponse"]["response"]["result"]
     assert resp["answer_shown_on_screen"] and resp["citations"] == ["study-tls"]

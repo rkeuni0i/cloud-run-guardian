@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
 
 from guardian.collect import collect
 from guardian.engine import evaluate_all
@@ -83,7 +82,7 @@ def fake_runner(fail: set[str] = frozenset()):
 
 def test_collect_cloud_run_and_only_reads():
     runner = fake_runner()
-    got = collect("iceu-songpa04", runner)
+    got = collect("sample-project-01", runner)
     assert [s.name for s in got.snapshots] == ["cafe-core", "gemini-chat"]
     assert got.warnings == []
     # 읽기 전용: list / get-iam-policy 만 호출해야 한다

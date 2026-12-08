@@ -14,7 +14,7 @@ Gemini 4 Hydrogen은 Gemini 4 가족 중 빠르게 실행하는 에이전트형 
 
 1. **쓰기는 `guardian/handoff/gemini/` 폴더 안에서만** 해요. 그 밖의 파일은 읽기만 해요.
    - `guardian/guardian/**`(제품 코드), `guardian/docs/**`, `guardian/tests/**`, `guardian/knowledge_base/**`는 **수정 금지**예요.
-2. **Google Cloud에 접속하지 마세요.** `gcloud` 명령도, Google API 호출도 하지 않아요. 프로젝트 `iceu-songpa04`는 교육기관 계정이에요.
+2. **Google Cloud에 접속하지 마세요.** `gcloud` 명령도, Google API 호출도 하지 않아요. 프로젝트 `sample-project-01`는 교육기관 계정이에요.
 3. **비밀 파일을 열지 마세요.** `client_secret_*.json`, `data/*.db`, `.env`, 토큰 파일이 해당돼요.
 4. `knowledge_base/kb.yaml`에서 `review_pending` 표시가 있는 항목 문구는 **바꾸자는 제안도 하지 마세요.** 화면(UI)이 확정된 뒤에 처리해요.
 5. **쉬운 한국어**로 써요. 장식용 이모지는 쓰지 않아요.

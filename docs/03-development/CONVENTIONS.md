@@ -22,6 +22,7 @@
 - 로그인 사용자는 인자로 넘기지 말고 `guardian.context`(`ctx.current()`, `ctx.actor()`, `ctx.scope_key()`)에서 읽습니다. 요청자 같은 값을 문자열로 직접 넣지 않습니다.
 - SQLite는 연결마다 `PRAGMA secure_delete = ON`. 개인정보 삭제는 `DELETE` (숨김 플래그 금지). 스키마를 바꾸면 기존 DB를 이어 쓰도록 `ALTER TABLE … ADD COLUMN` 마이그레이션.
 - 오류 메시지(`HTTPException`)는 사용자가 다음에 무엇을 하면 되는지 포함 (예: "다시 로그인해 주세요").
+- 정적 분석: `ruff check .` (버그 B · 보안 S 규칙 포함, 설정은 `pyproject.toml`). 보안 규칙 예외는 줄 끝에 `# noqa: S608 — 이유` 처럼 **이유를 함께** 적습니다. CI 의 lint 단계가 같은 검사를 합니다.
 
 ## 3. JavaScript · HTML · CSS (`guardian/web/static/`)
 
@@ -47,9 +48,9 @@
 - 저장 전 `python -m guardian kb validate` 통과. 내부 식별자(프로젝트 ID·이메일)와 비밀 값 금지.
 - 화면 문구에 의존하는 항목(`kb.yaml` 의 `review_pending`)은 UI 확정 후 함께 수정.
 
-## 6. Git (저장소 도입 시)
+## 6. Git
 
-> 지금 `guardian/` 은 Git 저장소가 아닙니다. 아래는 도입할 때 쓸 규칙입니다.
+저장소: https://github.com/rkeuni0i/cloud-run-guardian (2026-12-03 공개). 실제 프로젝트 ID·도메인은 커밋하지 않고 `knowledge_base/kb.local.yaml`(git 제외)에 적습니다. 그 파일의 `public_repo_forbidden` 값이 저장소 어디에든 들어가면 `tests/test_repo_hygiene.py` 가 실패합니다. 문서의 명령 예시는 `<PROJECT_ID>` 자리표시자로 씁니다.
 
 ### 브랜치
 

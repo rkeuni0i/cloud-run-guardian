@@ -131,7 +131,7 @@
 6. **체크리스트 HTML 동기화** — 자동 판정 결과를 `gcp-security-checklist.html` 의 JSON 형식으로 내보내 수동 항목만 사람이 체크.
 7. **처리방침·약관 빈칸** — `GUARDIAN_OPERATOR`, `GUARDIAN_CPO_NAME/TITLE/CONTACT` (관리자 개요 '입력 필요' 경고).
 8. **Python 3.11 이상** — gcloud 가 3.10 지원 종료 경고를 냄.
-9. **GitHub 보안 기능** — Public 저장소이므로 Secret scanning · Dependabot 켜기.
+9. **GitHub 보안 기능** — (2026-12-08 파일 준비) CI 에 ruff·pip-audit, CodeQL 워크플로, `dependabot.yml` 추가. 남은 것: 저장소 설정에서 Secret scanning push protection · Dependabot alerts 켜기 (저장소 주인이 직접).
 
 ### 측정·품질
 10. **변경 후 재배분** — 실행·[재검토] 후 위험 담당 에이전트에게 다시 보내 점수·체크리스트 갱신 (지금은 트리 노드만).

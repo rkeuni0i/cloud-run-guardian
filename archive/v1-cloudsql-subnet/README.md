@@ -33,8 +33,8 @@ IAM-01/NET-01 은 '의도'를 코드로 알 수 없어, 공개 서비스는 `--p
 python -m pytest -q                                                    # 테스트 (49개)
 
 # 프로젝트 전체 실시간 점검 + 점수 (gcloud 로그인 필요, list/get-iam-policy 만 호출 = 읽기 전용)
-python -m guardian scan-live --project iceu-songpa04 --public cafe-core,gemini-chat,syncspace-360
-python -m guardian scan-live --project iceu-songpa04 --json
+python -m guardian scan-live --project sample-project-01 --public cafe-core,gemini-chat,syncspace-360
+python -m guardian scan-live --project sample-project-01 --json
 
 # 저장된 fixture 로 Cloud Run 서비스 하나 점검
 python -m guardian scan tests/fixtures/gemini-chat --revision gemini-chat-00001-8dj

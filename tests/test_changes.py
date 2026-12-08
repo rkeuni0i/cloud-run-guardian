@@ -8,7 +8,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from guardian.agents.llm import LLMReply
-from guardian.agents.permission_change.graph import build_change_graph
 from guardian.agents.permission_change.intake import _code_rules
 from guardian.agents.permission_change.policy import adjust_risk, requirements
 from guardian.agents.permission_change.service import ChangeError, PermissionChangeService
@@ -287,7 +286,7 @@ def test_supervisor_routes_fix_request_to_permission_change():
 def client():
     runner = SharedRunner()
     changes, _ = svc(runner=runner)
-    app = create_app("iceu-songpa04", runner=FakeGcloud(), qa=QAService(db_path=":memory:"), changes=changes)
+    app = create_app("sample-project-01", runner=FakeGcloud(), qa=QAService(db_path=":memory:"), changes=changes)
     app.state.agents.demo_deps.runner_for = runner
     return TestClient(app), changes
 

@@ -147,7 +147,7 @@ def _sec_run(run, project, inv):
             return {}, str(e)[:200]
 
     services = []
-    for svc, (iam, iam_error) in zip(listed, _pmap(iam_of, listed)):
+    for svc, (iam, iam_error) in zip(listed, _pmap(iam_of, listed), strict=True):
         meta = svc.get("metadata", {})
         name = meta.get("name", "")
         region = meta.get("labels", {}).get("cloud.googleapis.com/location", "")
@@ -348,7 +348,7 @@ def _sec_billing(run, project, inv):
 def _sec_scc_services(run, project, inv):
     names = ("container-threat-detection", "event-threat-detection")
     got = _pmap(lambda svc: run(["scc", "manage", "services", "describe", svc]) or {}, list(names))
-    return {svc: r.get("effectiveEnablementState") or r.get("intendedEnablementState") or "UNKNOWN" for svc, r in zip(names, got)}
+    return {svc: r.get("effectiveEnablementState") or r.get("intendedEnablementState") or "UNKNOWN" for svc, r in zip(names, got, strict=True)}
 
 
 def _sec_scc_findings(run, project, inv):

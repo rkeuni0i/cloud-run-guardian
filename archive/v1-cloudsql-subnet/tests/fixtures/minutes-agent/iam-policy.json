@@ -2,7 +2,7 @@
   "bindings": [
     {
       "members": [
-        "serviceAccount:service-1023774050723@gcp-sa-discoveryengine.iam.gserviceaccount.com"
+        "serviceAccount:service-987654321098@gcp-sa-discoveryengine.iam.gserviceaccount.com"
       ],
       "role": "roles/run.invoker"
     }

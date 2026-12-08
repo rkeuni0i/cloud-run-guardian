@@ -55,7 +55,7 @@ def emit(event: dict) -> None:
     """진행 상황 (웹 화면 스트리밍용). 스트리밍 중이 아니면 아무것도 하지 않는다."""
     try:
         get_stream_writer()(event)
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001, S110 — 스트리밍 중이 아니면 보낼 곳이 없음
         pass
 
 

@@ -5,7 +5,7 @@ uvicorn==0.53.0
 python-multipart==0.0.32          # 설정 폴더 업로드
 pydantic==2.13.4
 httpx==0.28.1                     # Google OAuth · Vertex AI · Google Cloud 조회(REST) 호출
-google-auth==2.57.1               # id_token 검증
+google-auth==2.63.3               # id_token 검증
 requests==2.34.2                  # google-auth 의 HTTP 전송
 langgraph==1.2.20
 langchain-core==1.7.7

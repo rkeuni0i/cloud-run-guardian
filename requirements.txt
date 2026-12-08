@@ -1,7 +1,7 @@
 # Cloud Run Guardian 실행에 필요한 패키지 (2026-12-02 개발 환경에서 검증한 버전, Python 3.10)
 # 설치: pip install -r requirements.txt   (테스트까지: pip install -r requirements-dev.txt)
 fastapi==0.141.1
-uvicorn==0.53.0
+uvicorn==0.54.0
 python-multipart==0.0.32          # 설정 폴더 업로드
 pydantic==2.13.4
 httpx==0.28.1                     # Google OAuth · Vertex AI · Google Cloud 조회(REST) 호출

@@ -242,3 +242,17 @@ def test_chat_removes_public_declaration():
 def test_plain_scan_is_not_mistaken_for_public():
     c, _ = client()
     assert types(chat(c, "cafe-core 점검해줘"))[0] == "text"   # set_public 아님
+
+
+def test_version_matches_pyproject():
+    """패키지·API 명세 버전이 pyproject.toml 과 같아야 한다 (릴리즈 노트 버전과 함께 올린다)."""
+    import re
+    from pathlib import Path
+
+    import guardian
+    toml = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")   # 3.10 엔 tomllib 없음
+    assert guardian.__version__ == re.search(r'^version = "([^"]+)"', toml, re.M).group(1)
+    notes = (Path(__file__).resolve().parents[1] / "docs/04-test-release/RELEASE-NOTES.md").read_text(encoding="utf-8")
+    major_minor = ".".join(guardian.__version__.split(".")[:2])
+    assert f"## v{major_minor} " in notes
+

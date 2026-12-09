@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 기준 | 2026-12-02 |
-| 자동 테스트 | `python -m pytest -q` → **311개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
+| 자동 테스트 | `python -m pytest -q` → **312개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
 | 수동 테스트 | 아래 TC 표. 결과: ✅ 통과 · ❌ 실패 · ⏸ 보류(전제 조건 미충족) · ⬜ 미실행 |
 | 환경 | 로그인 모드 `127.0.0.1:8765` (실제 실습 프로젝트, 실제 실행 기본) / 확인용 `127.0.0.1:8799` (로컬 모드·데모 데이터) |
 
@@ -16,16 +16,16 @@
 | `test_rules.py` | 20 | 규칙 5개 판정, 공개 의도, 수정 전/후 실제 리비전 |
 | `test_scoring_collect.py` | 7 | 점수 환산, 수집(병렬·실패 처리) |
 | `test_secrets.py` | 15 | 평문 비밀 탐지, 값이 출력·LLM 입력에 안 나가는지 |
-| `test_tools.py` | 29 | 점검 툴 31개 (가짜 gcloud), 읽기 전용 허용 목록, 못 읽은 이유 |
-| `test_agents.py` | 34 | 관리자 배분, 병렬 실행, 툴 격리, 경로 고정, 변경 경로 규칙, 진행 이벤트 |
+| `test_tools.py` | 30 | 점검 툴 31개 (가짜 gcloud), 읽기 전용 허용 목록, 못 읽은 이유 |
+| `test_agents.py` | 36 | 관리자 배분, 병렬 실행, 툴 격리, 경로 고정, 변경 경로 규칙, 진행 이벤트 |
 | `test_changes.py` | 31 | 변경 요청: 정책 검사, 위험도별 승인, spec_hash, 만료, 최신성, 감사 해시 체인 |
-| `test_execute.py` | 12 | 실행기: 허용 명령·금지 플래그·가장 강제, 재점검(오류 시 `unverified`), 롤백, 가장 권한 없을 때 실행 안 함, 중복 요청 방지·정리, 재검토(승인 대기·실행 후), 채번 |
+| `test_execute.py` | 13 | 실행기: 허용 명령·금지 플래그·가장 강제, 재점검(오류 시 `unverified`), 롤백, 가장 권한 없을 때 실행 안 함, 중복 요청 방지·정리, 재검토(승인 대기·실행 후), 채번 |
 | `test_rest.py` | 12 | REST 조회: 쓰기·다른 주소 거부, 값 검사, 토큰은 헤더로만, 페이지 이어 받기, gcloud 와 같은 결과 모양, 오류 분류, 사용량 프로젝트 재시도(동시 요청), 토큰 갱신 |
 | `test_qa.py` | 42 | 지식 검색·적합성·내부 정보 제거·후보 합치기·승인·사용 횟수 |
 | `test_kb.py` | 17 | 지식베이스 형식·검증·내부 식별자 (kb.local.yaml 포함) |
-| `test_llm.py` · `test_llm_config.py` | 7 · 10 | Vertex 호출 형식, 기본 모델, 토큰 타임아웃, 오류 안내 |
+| `test_llm.py` · `test_llm_config.py` | 7 · 12 | Vertex 호출 형식, 기본 모델, 토큰 타임아웃, 오류 안내 |
 | `test_auth.py` | 34 | 로그인(OIDC 검증), 가입·만 14세 미만, 세션·쿠키(포트별), 사용자 분리, 관리자, 최근 로그인, 실제 실행 승인 권한, 탈퇴 파기, 해시 체인 v2, CSRF |
-| `test_web.py` | 19 | API 기본 동작, CSRF, 업로드, 보안 헤더 |
+| `test_web.py` | 20 | API 기본 동작, CSRF, 업로드, 보안 헤더, 버전 일치(pyproject·릴리즈 노트) |
 | `test_demo_mode.py` | 7 | 공개 데모: 관리·로그인·업로드 경로 404, 데모 데이터만 보임, 익명 쿠키 속성(https 프록시 뒤 Secure), 방문자끼리 변경 요청 분리, 승인해도 실제 실행 없음, 실행기와 같이 켜면 거부 |
 | `test_llm_usage.py` | 7 | LLM 호출 기록: 용도·토큰·검색 여부, 실패 종류, 날짜별 단가·리전·단가 덮어쓰기, 용도별 p50/p95, DB 에 내용·사용자 없음·90일 정리, CLI, 관리자 API(데모 404) |
 | `test_repo_hygiene.py` | 2 | 공개 저장소에 실제 식별자 없음(`kb.local.yaml` 의 `public_repo_forbidden`, 없으면 건너뜀) · fixture 스크립트 가짜 값 치환 |

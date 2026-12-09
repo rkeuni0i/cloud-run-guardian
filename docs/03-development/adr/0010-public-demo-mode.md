@@ -16,7 +16,7 @@
 - **입력 고정**: 조회 실행기는 `DemoRunner`(가짜 데이터)만 쓴다. 프로젝트 목록도 데모 프로젝트 하나다.
 - **기능 닫기**: LLM, 실행기, 지식 관리를 끈다. 실행기나 로그인과 같이 켜면 시작을 거부한다(`ValueError`). 로그인·관리자·지식 후보·업로드·계정 경로는 미들웨어가 라우팅 전에 404로 막는다.
 - **방문자 분리**: 익명 쿠키 `guardian_demo`(무작위 24바이트, 6시간, HttpOnly, SameSite=Lax, https면 Secure)를 주고, 그 해시로 `Principal("demo-…")`을 만든다. 로그인 모드가 쓰는 사용자별 데이터 범위(`ctx.CURRENT`)를 그대로 써서 분석 결과·변경 요청·대화를 나눈다. 쿠키 값 자체는 저장하지 않는다.
-- **배포**: 권한이 하나도 없는 실행 계정으로 Cloud Run에 올린다. GitHub Actions는 키 파일 없이 OIDC(Workload Identity Federation, 이 저장소의 main 브랜치만)로 배포하고, 이미지는 digest로 지정한다(SUP-02 규칙을 스스로 지킴).
+- **배포**: 권한이 하나도 없는 실행 계정으로 Cloud Run에 올린다. GitHub Actions는 키 파일 없이 OIDC(Workload Identity Federation, 이 저장소의 main 브랜치만)로 배포하고, 이미지는 digest로 지정한다(SUP-02 규칙을 스스로 지킴). WIF 풀을 만들 권한이 없는 프로젝트는 Terraform `enable_github_deploy = false` 로 두고 `deploy/deploy.sh`(Cloud Build → digest 배포)로 올린다 — 2026-12-08 실제 배포가 이 방식.
 
 ## 검토한 대안
 | 대안 | 장점 | 단점 |

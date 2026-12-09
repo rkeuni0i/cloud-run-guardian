@@ -98,7 +98,7 @@ python -m guardian scan-live --project <PROJECT_ID> --public guardian-demo
 
 | 항목 | 비공개판의 동작 |
 |---|---|
-| 접속 | Cloud Run IAP — 허용한 Google 계정만 (`allUsers` 없음) → 그다음 앱 Google 로그인 |
+| 접속 | `allUsers` 없음. `private_access` 로 선택 — **`iap`**: Cloud Run IAP, 허용한 Google 계정만 브라우저로 · **`invoker`**: 이 서비스 `run.invoker` 를 받은 사람만, 자기 PC 에서 `gcloud run services proxy` 로. 그다음 앱 Google 로그인 |
 | 조회 | 로그인한 사람 **본인 토큰**으로, 읽기 전용 (실행 계정에는 조회 권한 없음) |
 | LLM | Gemini (실행 계정에 `roles/aiplatform.user` 하나) · `private_llm = false` 면 끔 |
 | 변경 실행 | 없음 (`--dry-run`, 승인하면 명령만) |
@@ -106,19 +106,29 @@ python -m guardian scan-live --project <PROJECT_ID> --public guardian-demo
 
 ```mermaid
 flowchart LR
-  U[허용한 사용자] -->|Google 로그인| IAP[IAP<br/>서비스 단위 접근 권한]
+  U[허용한 사용자] -->|iap: Google 로그인| IAP[IAP<br/>서비스 단위 접근 권한]
   IAP -->|IAP 서비스 에이전트만 invoker| RUN[Cloud Run guardian-private<br/>guardian-private-run]
+  U -->|invoker: gcloud run services proxy<br/>본인 ID 토큰 · 서비스 run.invoker| RUN
   RUN -->|사용자 본인 토큰 · 읽기 전용| GCP[(점검 대상 프로젝트)]
   RUN -->|메타데이터 서버 토큰| V[Vertex AI Gemini]
   SM[(Secret Manager<br/>OAuth 클라이언트)] -->|이 비밀 하나만| RUN
 ```
 
+| 접속 방식 | `iap` (기본) | `invoker` |
+|---|---|---|
+| 접속 | 브라우저로 `https://guardian-private-…run.app` | `gcloud run services proxy guardian-private --region <리전> --port 8080` → `http://localhost:8080` |
+| 접근 권한 | 서비스 단위 `iap.httpsResourceAccessor` — 주려면 **`iap.admin`** 필요 | 서비스 단위 `run.invoker` — `run.admin` 이면 줄 수 있음 |
+| OAuth 리디렉션 URI | `https://guardian-private-<프로젝트 번호>.<리전>.run.app/auth/callback` | `http://localhost:8080/auth/callback` |
+| 인증 없는 요청 | 302 → Google 로그인 | 403 |
+
+교육 계정(iceu-songpa04)은 `iap.admin` 이 없어, 프로젝트 수준 `iap.httpsResourceAccessor` 만으로는 IAP 에서 403 이 났습니다 → `invoker` 로 운영합니다.
+
 순서 (처음 한 번):
 
-1. 콘솔 **API 및 서비스 → 사용자 인증 정보**의 OAuth 클라이언트(웹 애플리케이션)에 승인된 리디렉션 URI 추가: `https://guardian-private-<프로젝트 번호>.<리전>.run.app/auth/callback` (2번 스크립트가 정확한 주소를 보여 줌)
-2. `terraform.tfvars` 에 `enable_private = true` · `private_users` · `private_admins` → `terraform apply` (자원 8개: 실행 계정, Vertex 역할, 비밀 그릇·읽기 권한, 서비스, IAP 서비스 에이전트·invoker, IAP 접근 권한)
-3. `bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON>` — 비밀 값은 Terraform 상태에 남지 않음
-4. `bash deploy/deploy.sh <PROJECT_ID> asia-northeast3 guardian-private` — 이미지 digest 배포 + 로그인 안 한 요청을 IAP 가 막는지 확인
+1. 콘솔 **API 및 서비스 → 사용자 인증 정보**의 OAuth 클라이언트(웹 애플리케이션)에 위 표의 리디렉션 URI 추가 (2번 스크립트가 정확한 주소를 보여 줌)
+2. `terraform.tfvars` 에 `enable_private = true` · `private_access` · `private_users` · `private_admins` → `terraform apply`
+3. `bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON> asia-northeast3 guardian-private <iap|invoker>` — 비밀 값은 Terraform 상태에 남지 않음
+4. `bash deploy/deploy.sh <PROJECT_ID> asia-northeast3 guardian-private` — 이미지 digest 배포 + 인증 없는 요청이 막히는지 확인
 
 되돌리기: `enable_private = false` 로 바꾸고 `terraform apply` (비공개판 자원만 지워짐, 공개 데모는 그대로).
 

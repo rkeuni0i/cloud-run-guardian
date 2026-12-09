@@ -10,4 +10,4 @@ project_id = "<PROJECT_ID>"
 # private_llm    = true                          # false 면 Vertex AI 역할을 주지 않고 규칙 기반 챗봇
 # private_access = "iap"                         # iap.admin 이 없으면 "invoker" (gcloud run services proxy 로 접속)
 # private_users  = ["user:<YOUR_EMAIL>"]
-# private_admins = ["<YOUR_EMAIL>"]
+# private_admins = ["<ADMIN_EMAIL>"]             # 지식베이스·회원·감사 기록 관리자. 관리자는 점검 화면을 못 쓰므로 점검할 계정과 다르게

@@ -127,6 +127,7 @@ flowchart LR
 
 1. 콘솔 **API 및 서비스 → 사용자 인증 정보**의 OAuth 클라이언트(웹 애플리케이션)에 위 표의 리디렉션 URI 추가 (2번 스크립트가 정확한 주소를 보여 줌)
 2. `terraform.tfvars` 에 `enable_private = true` · `private_access` · `private_users` · `private_admins` → `terraform apply`
+   (로그인 모드의 관리자는 지식베이스·회원·감사 기록만 맡고 점검 화면으로 가지 않아요 — 점검할 계정은 `private_admins` 에 넣지 마세요)
 3. `bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON> asia-northeast3 guardian-private <iap|invoker> [포트]` — 비밀 값은 Terraform 상태에 남지 않음
 4. `bash deploy/deploy.sh <PROJECT_ID> asia-northeast3 guardian-private` — 이미지 digest 배포 + 인증 없는 요청이 막히는지 확인
 

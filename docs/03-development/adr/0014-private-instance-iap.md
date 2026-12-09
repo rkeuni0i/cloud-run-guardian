@@ -35,4 +35,12 @@
 ## 결과
 - `deploy/terraform/private.tf`, `deploy/private-secret.sh`, `deploy.sh` 가 비공개판이면 '인증 없는 요청이 막히는지'(IAP 302 · IAM 403) 확인.
 - `VertexGemini` 토큰: Cloud Run 안(`K_SERVICE`)이면 메타데이터 서버, 아니면 PC gcloud. 테스트 3개.
-- 남은 한계: 기록이 인스턴스 수명과 같음, 실제 실행 없음, 두 번 로그인(IAP · 앱).
+- `--public-url` 과 같은 Origin 도 같은 사이트로 인정 (`gcloud run services proxy` 는 Host 를 run.app 주소로 바꿔 전달해, 가입 동의가 '다른 사이트 요청'으로 막혔음).
+- **실제 확인 (2026-12-09, 교육 프로젝트 · `invoker` 방식)**:
+  - 인증 없는 요청 → 403. 허용한 계정만 `gcloud run services proxy` 로 접속.
+  - IAP 방식은 프로젝트 수준 `iap.httpsResourceAccessor` 가 있어도 403 ("You don't have access") — 서비스 단위 권한(`iap.admin` 필요)을 줄 수 없어 `invoker` 로 바꿈.
+  - 앱 Google 로그인 → 가입 동의 → 점검 화면. 로그인한 사람 토큰으로 실제 Cloud Run 서비스 4개 조회·규칙 점검(1초), 5대 위험 전체 점검(약 24초, 위반 18 · 수동 확인 10 · 변경 추천 초안 29, 실행 없음). 읽기 전용 범위라 못 읽은 영역(자산 목록·서비스 계정 키·SCC 등)은 '사람이 확인할 항목'으로.
+  - Gemini: 실행 서비스 계정의 메타데이터 토큰으로 호출 성공 (챗봇 답변 'AI 생성'). 다만 챗봇 한 번에 111초 — 에이전트 도구 조회 + 지식 검색이 이어져 길다. 시간 제한(300초) 안이지만 개선 대상.
+  - 변경 요청은 `--dry-run` 이라 승인 대기 → 명령만.
+  - 로그인 모드 관리자는 점검 화면 대신 관리자 화면으로 가므로, 점검 확인 계정은 `private_admins` 에서 뺐다.
+- 남은 한계: 기록이 인스턴스 수명과 같음(새 리비전마다 가입부터 다시), 실제 실행 없음, IAP 방식은 두 번 로그인 · invoker 방식은 `gcloud` 필요, 챗봇 응답이 느림.

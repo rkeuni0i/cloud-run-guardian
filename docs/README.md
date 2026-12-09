@@ -35,7 +35,7 @@
 
 | 문서 | 내용 |
 |---|---|
-| [테스트 케이스 · QA 시트](04-test-release/TEST-CASES.md) | 자동 테스트 303개 구성, 수동 TC와 결과, 지식 답변 평가 기록 |
+| [테스트 케이스 · QA 시트](04-test-release/TEST-CASES.md) | 자동 테스트 304개 구성, 수동 TC와 결과, 지식 답변 평가 기록 |
 | [공개 데모 배포](../deploy/README.md) | Cloud Run 공개 데모: Dockerfile, Terraform, GitHub OIDC 배포, 자기 점검 |
 | [배포 계획서 · 런북](04-test-release/RELEASE-PLAN-RUNBOOK.md) | 배포 전 확인, 순서, 설정 값, 실제 실행 켜기, 롤백 |
 | [릴리즈 노트](04-test-release/RELEASE-NOTES.md) | v2.0 새 기능·개선·버그 수정·알려진 제한 |

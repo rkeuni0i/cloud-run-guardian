@@ -48,6 +48,16 @@ def test_first_visit_sets_anonymous_cookie():
     assert cookie.startswith(f"{COOKIE}=") and "HttpOnly" in cookie and "Secure" in cookie and "SameSite=Lax" in cookie
 
 
+
+def test_cookie_secure_behind_https_proxy():
+    """Cloud Run 은 TLS 를 앞단에서 끝내므로 앱은 http 로 받는다 → X-Forwarded-Proto 로 Secure 판단."""
+    app = create_app(DEMO_PROJECT, demo_only=True)
+    plain = TestClient(app).get("/api/info").headers["set-cookie"]
+    proxied = TestClient(app).get("/api/info", headers={"X-Forwarded-Proto": "https"}).headers["set-cookie"]
+    assert "Secure" not in plain        # 로컬 http 개발에서는 쿠키가 동작해야 한다
+    assert "Secure" in proxied
+
+
 def test_visitors_do_not_see_each_others_change_requests(app):
     a, b = visitor(app), visitor(app)
     made = a.post("/api/changes", json={"item_id": "1-5", "project": DEMO_PROJECT}).json()

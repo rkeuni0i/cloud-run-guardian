@@ -9,11 +9,11 @@ output "image_repository" {
 }
 
 output "wif_provider" {
-  description = "GitHub 변수 GCP_WIF_PROVIDER"
-  value       = google_iam_workload_identity_pool_provider.github.name
+  description = "GitHub 변수 GCP_WIF_PROVIDER (enable_github_deploy = false 면 null)"
+  value       = one(google_iam_workload_identity_pool_provider.github[*].name)
 }
 
 output "deployer_service_account" {
-  description = "GitHub 변수 GCP_DEPLOY_SA"
-  value       = google_service_account.deployer.email
+  description = "GitHub 변수 GCP_DEPLOY_SA (enable_github_deploy = false 면 null)"
+  value       = one(google_service_account.deployer[*].email)
 }

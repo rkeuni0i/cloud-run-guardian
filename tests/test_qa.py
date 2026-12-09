@@ -338,6 +338,25 @@ def test_api_ask_and_entries():
     assert info["entries"] >= 70 and info["web_search"]
 
 
+
+def test_csrf_origin_accepts_public_url_behind_host_rewriting_proxy(kb_copy):
+    """gcloud run services proxy: 브라우저 Origin 은 127.0.0.1:8765, 서버가 받는 Host 는 run.app 주소.
+    설정한 공개 주소와 같은 Origin 은 받고, 다른 Origin 은 여전히 막는다."""
+    c, qa = app_client(svc(root=kb_copy), public_origin="http://127.0.0.1:8765")
+    cid = _pending(qa.store)
+    body = {"decision": "approve", "actor": "admin"}
+    h = {"X-CSRF-Token": c.get("/api/csrf").json()["token"], "Host": "guardian-private-1.run.app"}
+    evil = c.post(f"/api/kb/candidates/{cid}/decision", json=body, headers=h | {"Origin": "https://evil.example"})
+    assert evil.status_code == 403
+    ok = c.post(f"/api/kb/candidates/{cid}/decision", json=body, headers=h | {"Origin": "http://127.0.0.1:8765"})
+    assert ok.status_code == 200
+    # 공개 주소를 안 주면 예전처럼 Host 와 다른 Origin 은 거부
+    c2, qa2 = app_client(svc(root=kb_copy))
+    cid2 = _pending(qa2.store)
+    h2 = {"X-CSRF-Token": c2.get("/api/csrf").json()["token"], "Host": "guardian-private-1.run.app"}
+    assert c2.post(f"/api/kb/candidates/{cid2}/decision", json=body,
+                   headers=h2 | {"Origin": "http://127.0.0.1:8765"}).status_code == 403
+
 def test_api_ask_with_finding_context():
     qa = svc(llm=FakeText(relevance="rule-iam-02"), search=FakeSearch())
     c, _ = app_client(qa)

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+import httpx
 import pytest
 
 from guardian.__main__ import main
@@ -167,3 +168,47 @@ def test_llm_reason_hides_raw_error_json():
     from guardian.web.app import _llm_reason
     e = LLMError('Vertex AI 오류 401: {\n "error": {"code": 401, "message": "Request had invalid authentication"}}')
     assert _llm_reason(e) == "AI 접속 인증이 만료됐어요. 잠시 후 다시 물어봐 주세요"
+
+
+# ------------------------------------------------------------------ Cloud Run 안 (비공개판 B2): 메타데이터 서버 토큰
+class _MetaResp:
+    def __init__(self, data, status=200):
+        self.data, self.status_code = data, status
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise httpx.HTTPStatusError("err", request=httpx.Request("GET", "http://x"), response=httpx.Response(self.status_code))
+
+    def json(self):
+        return self.data
+
+
+def test_metadata_token_is_cached_and_refreshed_after_invalidate():
+    from guardian.web.llm import METADATA_TOKEN_URL, metadata_token_provider
+    calls = []
+
+    def get(url, headers, timeout):
+        calls.append((url, headers))
+        return _MetaResp({"access_token": f"tok-{len(calls)}", "expires_in": 3599})
+
+    tok = metadata_token_provider(get)
+    assert tok() == "tok-1" and tok() == "tok-1"           # 만료 전에는 다시 받지 않음
+    assert calls == [(METADATA_TOKEN_URL, {"Metadata-Flavor": "Google"})]
+    tok.invalidate()                                       # 401 → 새로 받기
+    assert tok() == "tok-2"
+
+
+def test_metadata_token_failure_is_llm_error():
+    from guardian.web.llm import LLMError, metadata_token_provider
+    with pytest.raises(LLMError, match="메타데이터 서버"):
+        metadata_token_provider(lambda url, headers, timeout: _MetaResp({}, 404))()
+
+
+def test_default_token_provider_uses_metadata_only_on_cloud_run(monkeypatch):
+    from guardian.web import llm as web_llm
+    monkeypatch.setattr(web_llm, "metadata_token_provider", lambda: "metadata")
+    monkeypatch.setattr(web_llm, "gcloud_token_provider", lambda: "gcloud")
+    monkeypatch.delenv("K_SERVICE", raising=False)
+    assert web_llm.default_token_provider() == "gcloud"
+    monkeypatch.setenv("K_SERVICE", "guardian-private")
+    assert web_llm.default_token_provider() == "metadata"

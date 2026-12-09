@@ -58,6 +58,35 @@ def gcloud_token_provider() -> Callable[[], str]:
 
 
 TOKEN_TTL = 10 * 60
+METADATA_TOKEN_URL = ("http://metadata.google.internal/computeMetadata/v1/"  # noqa: S105 — 주소이지 비밀 아님
+                      "instance/service-accounts/default/token")
+
+
+def metadata_token_provider(get: Callable[..., Any] | None = None) -> Callable[[], str]:
+    """Cloud Run 안: 메타데이터 서버에서 실행 서비스 계정 토큰 (gcloud·키 파일 없음).
+    get: 테스트용 (httpx.get 과 같은 모양)."""
+    get = get or httpx.get
+    cache = {"token": "", "until": 0.0}
+
+    def token() -> str:
+        if not cache["token"] or time.time() > cache["until"]:
+            try:
+                r = get(METADATA_TOKEN_URL, headers={"Metadata-Flavor": "Google"}, timeout=10)
+                r.raise_for_status()
+                data = r.json()
+            except (httpx.HTTPError, ValueError) as e:
+                raise LLMError(f"메타데이터 서버에서 토큰을 받지 못했어요 ({type(e).__name__})") from None
+            # 만료 1분 전에 새로 받는다 (기본 약 1시간짜리)
+            cache.update(token=data["access_token"], until=time.time() + max(60, int(data.get("expires_in", 0)) - 60))
+        return cache["token"]
+
+    token.invalidate = lambda: cache.update(token="", until=0.0)  # type: ignore[attr-defined]
+    return token
+
+
+def default_token_provider() -> Callable[[], str]:
+    """Cloud Run(환경변수 K_SERVICE)이면 메타데이터 서버, 아니면 이 PC 의 gcloud 로그인."""
+    return metadata_token_provider() if os.environ.get("K_SERVICE") else gcloud_token_provider()
 
 
 # 모든 LLM 경로(웹 챗봇 · 지식 답변 · 관리자/위험 에이전트 · 권한변경 에이전트 · CLI)의 기본값.
@@ -106,7 +135,7 @@ class VertexGemini:
         d_model, d_location = llm_defaults()
         model, location = model or d_model, location or d_location
         self.project, self.model, self.location = project, model, location
-        self.token = token_provider or gcloud_token_provider()
+        self.token = token_provider or default_token_provider()
         self.timeout = timeout
         host = "aiplatform.googleapis.com" if location == "global" else f"{location}-aiplatform.googleapis.com"
         self.url = (f"https://{host}/v1/projects/{project}/locations/{location}"

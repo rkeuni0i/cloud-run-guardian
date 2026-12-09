@@ -104,8 +104,18 @@ def check_csrf(request: Request) -> None:
     if not cookie or not header or not hmac.compare_digest(cookie, header):
         raise HTTPException(403, "CSRF 토큰이 없거나 맞지 않아요. 화면을 새로 고침해 주세요.")
     origin = request.headers.get("origin")
-    if origin and origin.split("://", 1)[-1] != request.headers.get("host", ""):
+    if origin and not same_site(request, origin):
         raise HTTPException(403, "다른 사이트에서 온 요청은 받지 않아요.")
+
+
+def same_site(request: Request, origin: str) -> bool:
+    """Origin 이 이 앱인지: 요청 Host 와 같거나, 설정한 공개 주소(--public-url)와 같으면.
+    `gcloud run services proxy` 처럼 Host 를 run.app 주소로 바꿔 전달하는 프록시 뒤에서는
+    브라우저 Origin(127.0.0.1:포트)이 Host 와 달라지므로 공개 주소로 맞춰 본다."""
+    if origin.split("://", 1)[-1] == request.headers.get("host", ""):
+        return True
+    public = getattr(request.app.state, "public_origin", None)
+    return bool(public) and origin.rstrip("/") == public
 
 
 def change_context(changes, change_id: str) -> dict | None:

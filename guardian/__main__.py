@@ -76,6 +76,13 @@ def _cmd_scan_live(args: argparse.Namespace, ctx: Context) -> int:
     return 1 if any(not f.passed for f in findings) else 0
 
 
+def _origin(url: str) -> str:
+    """https://a.b:8443/x → https://a.b:8443 (브라우저 Origin 헤더 모양)."""
+    from urllib.parse import urlsplit
+    u = urlsplit(url)
+    return f"{u.scheme}://{u.netloc}"
+
+
 def _cmd_llm_usage(args) -> int:
     """LLM 호출 기록 요약 (DB 의 llm_calls 표). 호출 없이 읽기만."""
     import json
@@ -218,7 +225,8 @@ def main(argv: list[str] | None = None) -> int:
             base_url = (args.public_url or f"http://127.0.0.1:{args.port}").rstrip("/")
             print(f"Cloud Run Guardian 공개 데모: {base_url} · 듣는 주소 {args.host}:{args.port}")
             print("  데모 데이터만 · LLM 없음 · 로그인 없음 · 실제 실행 없음 (승인해도 명령만) · 업로드·관리자 닫힘")
-            app = create_app(DEMO_PROJECT, demo_only=True, secure_cookies=base_url.startswith("https://"))
+            app = create_app(DEMO_PROJECT, demo_only=True, secure_cookies=base_url.startswith("https://"),
+                             public_origin=_origin(base_url) if args.public_url else None)
             uvicorn.run(app, host=args.host, port=args.port, log_level="warning", access_log=False)
             return 0
         if not args.project:
@@ -265,7 +273,9 @@ def main(argv: list[str] | None = None) -> int:
         print("LLM: " + (f"Vertex AI {llm.model} · 위치 {llm.location} · 프로젝트 {llm.project} (호출한 만큼 요금)"
                          if llm else "없음 (규칙 기반 챗봇 · 지식베이스만)"))
         # access_log=False: 접속 IP·경로가 서버 로그에 남지 않게 (개인정보 최소 수집)
-        uvicorn.run(create_app(args.project, llm=llm, auth=auth, executor=executor), host=args.host, port=args.port,
+        uvicorn.run(create_app(args.project, llm=llm, auth=auth, executor=executor,
+                               public_origin=_origin(base_url) if args.public_url else None),
+                    host=args.host, port=args.port,
                     log_level="warning", access_log=False)
         return 0
     ctx = Context(public_services={x for x in args.public.split(",") if x})

@@ -116,18 +116,18 @@ flowchart LR
 
 | 접속 방식 | `iap` (기본) | `invoker` |
 |---|---|---|
-| 접속 | 브라우저로 `https://guardian-private-…run.app` | `gcloud run services proxy guardian-private --region <리전> --port 8080` → `http://localhost:8080` |
+| 접속 | 브라우저로 `https://guardian-private-…run.app` | `gcloud run services proxy guardian-private --region <리전> --port <private_proxy_port>` → `http://127.0.0.1:<포트>` (기본 8080) |
 | 접근 권한 | 서비스 단위 `iap.httpsResourceAccessor` — 주려면 **`iap.admin`** 필요 | 서비스 단위 `run.invoker` — `run.admin` 이면 줄 수 있음 |
-| OAuth 리디렉션 URI | `https://guardian-private-<프로젝트 번호>.<리전>.run.app/auth/callback` | `http://localhost:8080/auth/callback` |
+| OAuth 리디렉션 URI | `https://guardian-private-<프로젝트 번호>.<리전>.run.app/auth/callback` | `http://127.0.0.1:<포트>/auth/callback` |
 | 인증 없는 요청 | 302 → Google 로그인 | 403 |
 
-교육 계정(iceu-songpa04)은 `iap.admin` 이 없어, 프로젝트 수준 `iap.httpsResourceAccessor` 만으로는 IAP 에서 403 이 났습니다 → `invoker` 로 운영합니다.
+`iap.admin` 이 없는 계정(예: 교육용 프로젝트)은, 프로젝트 수준 `iap.httpsResourceAccessor` 만으로는 IAP 에서 403 이 났습니다 → `invoker` 로 운영합니다.
 
 순서 (처음 한 번):
 
 1. 콘솔 **API 및 서비스 → 사용자 인증 정보**의 OAuth 클라이언트(웹 애플리케이션)에 위 표의 리디렉션 URI 추가 (2번 스크립트가 정확한 주소를 보여 줌)
 2. `terraform.tfvars` 에 `enable_private = true` · `private_access` · `private_users` · `private_admins` → `terraform apply`
-3. `bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON> asia-northeast3 guardian-private <iap|invoker>` — 비밀 값은 Terraform 상태에 남지 않음
+3. `bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON> asia-northeast3 guardian-private <iap|invoker> [포트]` — 비밀 값은 Terraform 상태에 남지 않음
 4. `bash deploy/deploy.sh <PROJECT_ID> asia-northeast3 guardian-private` — 이미지 digest 배포 + 인증 없는 요청이 막히는지 확인
 
 되돌리기: `enable_private = false` 로 바꾸고 `terraform apply` (비공개판 자원만 지워짐, 공개 데모는 그대로).

@@ -4,7 +4,7 @@
 #   - 접속 제한 (allUsers 없음) — private_access 로 고른다
 #       "iap"     : 앞단 IAP. 허용한 Google 계정만 브라우저로 바로 접속. 서비스 단위 IAP 권한을 주려면 iap.admin 필요
 #       "invoker" : Cloud Run IAM 인증. private_users 에게만 이 서비스 run.invoker →
-#                   각자 PC 에서 `gcloud run services proxy` 로 http://localhost:8080 접속 (iap.admin 없는 계정용)
+#                   각자 PC 에서 `gcloud run services proxy --port <private_proxy_port>` 로 http://127.0.0.1:<포트> 접속 (iap.admin 없는 계정용)
 #   - 앱 자체도 Google 로그인 모드: 점검(조회)은 로그인한 사람 본인의 권한·토큰으로, 읽기 전용 (ADR-0004)
 #   - Gemini 사용: 실행 서비스 계정에 Vertex AI 사용자 역할 하나만 (private_llm = false 면 없음, 규칙 기반 챗봇)
 #   - 실제 변경 실행 없음(--dry-run): 컨테이너에 gcloud·실행 계정 가장 권한을 넣지 않는다. 승인해도 명령만 만든다
@@ -16,10 +16,10 @@ locals {
   private = var.enable_private ? 1 : 0
   iap     = var.enable_private && var.private_access == "iap" ? 1 : 0
   # Cloud Run 의 결정적 주소 (서비스 만들기 전에 OAuth 리디렉션 URI 를 등록할 수 있게)
-  # invoker 방식은 gcloud run services proxy 로 들어오므로 앱이 아는 주소는 localhost (OAuth 리디렉션도 여기로)
+  # invoker 방식은 gcloud run services proxy 로 들어오므로 앱이 아는 주소는 127.0.0.1:<포트> (OAuth 리디렉션도 여기로)
   private_url = (var.private_access == "iap"
     ? "https://${var.private_service_name}-${data.google_project.this.number}.${var.region}.run.app"
-  : "http://localhost:${var.private_proxy_port}")
+  : "http://127.0.0.1:${var.private_proxy_port}")
 }
 
 data "google_project" "this" {}

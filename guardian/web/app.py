@@ -123,13 +123,15 @@ class ScopedAnalysisStore:
 def create_app(project: str, runner: Runner | None = None,
                runner_factory: Callable[[str], Runner] | None = None, llm=None, qa=None,
                kb_admin: bool = True, changes=None, auth=None, accounts=None, executor=None,
-               demo_only: bool = False, secure_cookies: bool = False) -> FastAPI:
+               demo_only: bool = False, secure_cookies: bool = False,
+               public_origin: str | None = None) -> FastAPI:
     """runner / runner_factory: 테스트에서 가짜 gcloud 를 끼우기 위한 자리.
     llm: VertexGemini (없으면 규칙 기반 챗봇만 사용).
     qa: 지식 답변 에이전트(QAService). 없으면 llm 으로 만든다 (llm 도 없으면 지식베이스만 쓰는 모드).
     kb_admin: 로컬 모드(로그인 없음)에서 화면을 연 사람이 관리자인지.
     auth: AuthConfig — 주면 Google 로그인 필수 · 사용자 본인 권한으로 조회 · 관리자는 이메일 목록으로.
-    demo_only: 공개 데모 — 방문자별 익명 분리, 데모 데이터로만 조회, 계정·관리자·업로드 경로 닫음 (demo_mode.py)."""
+    demo_only: 공개 데모 — 방문자별 익명 분리, 데모 데이터로만 조회, 계정·관리자·업로드 경로 닫음 (demo_mode.py).
+    public_origin: 공개 주소의 origin (예: http://127.0.0.1:8765) — Host 를 바꾸는 프록시 뒤에서 CSRF Origin 확인용."""
     base_factory = runner_factory or ((lambda p: runner) if runner else cloud_runner)
     login = auth is not None
     if demo_only:
@@ -266,6 +268,7 @@ def create_app(project: str, runner: Runner | None = None,
         from .. import llm_usage            # LLM 호출 기록을 같은 DB 에 (llm_calls 표, 90일 보관)
         llm_usage.USAGE.attach_db(changes.store.db_path)
     app.state.default_project = project
+    app.state.public_origin = public_origin
     app.state.agents = AgentService(factory, llm=agent_llm, qa=qa, changes=changes)
     # 공개 데모도 방문자(익명 ID)별로 자기 변경 요청만 보이게 로그인 모드처럼 나눈다
     changes_api.register(app, changes, allowed_project, login=login or demo_only, is_admin=is_admin)

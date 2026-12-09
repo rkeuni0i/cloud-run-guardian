@@ -4,7 +4,9 @@
 
 ### 배포·운영
 - **실제 프로젝트를 점검하는 비공개판**을 Cloud Run 에 올릴 수 있어요: 앞단 IAP 로 허용한 Google 계정만 들어오고, 앱 로그인 뒤 본인 권한으로 읽기 전용 점검. 실제 변경 실행은 꺼져 있고(승인하면 명령만), 기록은 인스턴스가 살아 있는 동안만 남아요. ([ADR-0014](../03-development/adr/0014-private-instance-iap.md), [배포 안내](../../deploy/README.md))
-- Terraform `enable_private` (기본 꺼짐), `deploy/private-secret.sh` (OAuth 클라이언트를 Secret Manager 로 — 상태 파일에 안 남음), `deploy.sh` 가 비공개판이면 IAP 가 막는지 확인.
+- Terraform `enable_private` (기본 꺼짐), `deploy/private-secret.sh` (OAuth 클라이언트를 Secret Manager 로 — 상태 파일에 안 남음), `deploy.sh` 가 비공개판이면 인증 없는 요청이 막히는지 확인.
+- 앞단 접속 제한은 `private_access` 로 선택: `iap`(기본 · 서비스 단위 IAP 권한에 `iap.admin` 필요) 또는 `invoker`(Cloud Run IAM 인증 · `gcloud run services proxy` 로 접속). 교육 계정은 `iap.admin` 이 없어 `invoker` 로 운영.
+- `--public-url` 을 주면 그 주소에서 온 요청도 같은 사이트로 인정해요 (CSRF Origin 확인). `gcloud run services proxy` 처럼 Host 를 바꿔 전달하는 프록시 뒤에서 가입 동의·승인이 막히던 문제.
 - Gemini 호출 토큰: Cloud Run 안에서는 메타데이터 서버에서 받아요 (키 파일·gcloud 없음).
 - 공개 데모는 v2.7 로 다시 배포했어요.
 

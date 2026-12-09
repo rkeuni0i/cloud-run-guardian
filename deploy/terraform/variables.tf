@@ -81,7 +81,7 @@ variable "private_access" {
 }
 
 variable "private_proxy_port" {
-  description = "invoker 방식에서 gcloud run services proxy 가 여는 로컬 포트 (OAuth 리디렉션 URI http://localhost:<포트>/auth/callback)"
+  description = "invoker 방식에서 gcloud run services proxy 가 여는 로컬 포트 (OAuth 리디렉션 URI http://127.0.0.1:<포트>/auth/callback). 8080 을 다른 프로그램이 쓰면 바꾸기"
   type        = number
   default     = 8080
 }

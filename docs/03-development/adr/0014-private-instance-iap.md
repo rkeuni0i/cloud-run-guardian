@@ -19,6 +19,7 @@
 - **실제 변경 실행은 끈다**(`--dry-run`): 승인해도 명령만 만든다. 클라우드에서 실행하려면 실행 계정 가장 권한(사람 → 서비스 계정)을 서버에 줘야 하는데, 그건 이 비공개판의 신뢰 경계를 바꾸는 별도 결정이다.
 - **기록은 컨테이너 `/tmp` SQLite, 인스턴스 최대 1개**: 0개로 줄면(약 15분 무요청) 분석·대화·변경 요청·감사 기록이 사라진다. 비공개판은 '클라우드에서 실제 점검이 되는지'를 보이는 단계로 두고, 영구 저장은 Cloud SQL 등으로 따로 정한다.
 - **OAuth 클라이언트 비밀은 Terraform 상태 파일에 넣지 않는다**: 비밀 '그릇'만 Terraform 이 만들고, 값은 `deploy/private-secret.sh` 가 Secret Manager 새 버전으로 넣는다. Cloud Run 의 결정적 주소(`https://<서비스>-<프로젝트 번호>.<리전>.run.app`)를 써서 서비스를 만들기 전에 리디렉션 URI 를 등록할 수 있다.
+- **앞단 접속 제한은 두 방식 중 고른다**(`private_access`): 서비스 단위 IAP 접근 권한을 주려면 `iap.admin` 이 필요한데 교육 계정에는 없고, 프로젝트 수준 `iap.httpsResourceAccessor` 만으로는 Cloud Run 직접 IAP 에서 403 이었다. 그래서 `invoker` 방식을 더했다 — IAP 를 끄고 허용한 사람에게만 이 서비스 `run.invoker`(서비스 단위, `run.admin` 으로 가능)를 준다. 접속은 각자 PC 에서 `gcloud run services proxy` 로 `http://127.0.0.1:<포트>` (본인 ID 토큰을 붙여 줌). 앱 로그인·본인 토큰 조회는 똑같다. `iap.admin` 이 있는 프로젝트에서는 기본값 `iap` 그대로.
 - 모두 `enable_private = true` 일 때만 생긴다 (기본 false — 공개 데모·CI 에 영향 없음). Cloud Run `iap_enabled` 는 아직 `google-beta` 에만 있어 그 자원만 beta 공급자.
 
 ## 검토한 대안
@@ -27,10 +28,11 @@
 | IAP 만 두고 앱 로그인 끄기 + 실행 계정에 조회 역할(viewer 등) | 로그인 한 번 | 서버 권한으로 조회 → 접속자 모두가 같은 넓은 권한. 교육 프로젝트에 프로젝트 조회 역할 여러 개 추가 필요 |
 | 앱 로그인만 (IAP 없음, 공개 주소) | 단순 | 가입·로그인 화면이 인터넷에 노출 → 무차별 시도·남용을 앱이 다 받아야 함 |
 | 부하 분산기 + 서버리스 NEG + IAP | 오래된 표준 구성 | 고정 IP·인증서·전달 규칙 비용과 구성이 커짐. Cloud Run 직접 IAP 로 충분 |
+| Cloud Run IAM 인증만 (IAP 없음) | `run.admin` 으로 서비스 단위 권한 부여 가능 | 브라우저로 바로 못 열고 `gcloud run services proxy` 가 필요 → 기본은 IAP, `iap.admin` 이 없을 때만 `invoker` |
 | SQLite 를 Cloud Storage FUSE 볼륨에 | 기록 유지 | FUSE 는 파일 잠금이 없어 SQLite 손상 위험 (Google 문서도 DB 용도 비권장) |
 | 최소 인스턴스 1개 유지 | 기록이 오래 남음 | 상시 요금, 그래도 재배포하면 사라짐 — 근본 해결 아님 |
 
 ## 결과
-- `deploy/terraform/private.tf` (자원 8개), `deploy/private-secret.sh`, `deploy.sh` 가 비공개판이면 'IAP 가 막는지' 확인.
+- `deploy/terraform/private.tf`, `deploy/private-secret.sh`, `deploy.sh` 가 비공개판이면 '인증 없는 요청이 막히는지'(IAP 302 · IAM 403) 확인.
 - `VertexGemini` 토큰: Cloud Run 안(`K_SERVICE`)이면 메타데이터 서버, 아니면 PC gcloud. 테스트 3개.
 - 남은 한계: 기록이 인스턴스 수명과 같음, 실제 실행 없음, 두 번 로그인(IAP · 앱).

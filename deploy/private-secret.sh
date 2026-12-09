@@ -4,10 +4,10 @@
 #
 # 먼저: Google Cloud 콘솔 > API 및 서비스 > 사용자 인증 정보 > 해당 OAuth 클라이언트(웹 애플리케이션) 에
 #       '승인된 리디렉션 URI' 추가 — IAP 방식 https://<서비스>-<프로젝트 번호>.<리전>.run.app/auth/callback ·
-#       invoker 방식(gcloud run services proxy) http://localhost:8080/auth/callback
+#       invoker 방식(gcloud run services proxy) http://127.0.0.1:<포트>/auth/callback
 #       이 스크립트는 그 주소를 계산해 보여 주고, JSON 의 redirect_uris 에도 넣어서 올린다.
 #
-# 사용: bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON 경로> [REGION] [SERVICE] [iap|invoker]
+# 사용: bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON 경로> [REGION] [SERVICE] [iap|invoker] [프록시 포트(invoker, 기본 8080)]
 set -euo pipefail
 
 PROJECT="${1:?프로젝트 ID 를 주세요}"
@@ -15,11 +15,12 @@ CLIENT="${2:?OAuth 클라이언트 JSON 경로를 주세요}"
 REGION="${3:-asia-northeast3}"
 SERVICE="${4:-guardian-private}"
 ACCESS="${5:-iap}"
+PORT="${6:-8080}"   # Terraform private_proxy_port 와 같게
 SECRET="guardian-oauth-client"
 
 NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
 if [ "$ACCESS" = "invoker" ]; then
-  CALLBACK="http://localhost:8080/auth/callback"   # gcloud run services proxy --port 8080
+  CALLBACK="http://127.0.0.1:${PORT}/auth/callback"   # gcloud run services proxy --port $PORT
 else
   CALLBACK="https://${SERVICE}-${NUMBER}.${REGION}.run.app/auth/callback"
 fi

@@ -42,7 +42,7 @@ if [ "$SERVICE" != "guardian-demo" ]; then
     *) echo "인증 없는 요청이 막히지 않아요: HTTP $CODE $LOC" >&2; exit 1;;
   esac
   echo "배포 완료: $URL  (이미지 $REF)"
-  echo "  IAP 방식: 브라우저로 위 주소 · invoker 방식: gcloud run services proxy $SERVICE --region $REGION --project $PROJECT --port 8080 → http://localhost:8080"
+  echo "  IAP 방식: 브라우저로 위 주소 · invoker 방식: gcloud run services proxy $SERVICE --region $REGION --project $PROJECT --port <private_proxy_port> → http://127.0.0.1:<포트>"
   exit 0
 fi
 

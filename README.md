@@ -78,7 +78,7 @@ flowchart TB
 | LLM | Vertex AI Gemini (`gemini-3.8-flash`), Google 검색 grounding · API 키 없이 gcloud 토큰 |
 | 점검 | Google Cloud REST API 직접 조회 (읽기 전용), 체크리스트 31개 · 규칙 엔진 5개 |
 | 웹 | FastAPI · SSE 진행 표시 · Google OAuth(OIDC) · CSRF · 사용자별 데이터 분리 |
-| 품질 | pytest 345개 (가짜 gcloud · 가짜 HTTP · 가짜 LLM, 클라우드 접속 없음) · GitHub Actions |
+| 품질 | pytest 346개 (가짜 gcloud · 가짜 HTTP · 가짜 LLM, 클라우드 접속 없음) · GitHub Actions |
 
 ## 결과
 
@@ -88,7 +88,7 @@ flowchart TB
 | 지식 답변 정확도 | 평가 질문 87개 중 지식베이스로 답할 질문 **64/64 (100%)**, 함정 질문 오답 **0/23 (0%)** — 실제 Gemini, 3차 측정 ([기록](docs/04-test-release/TEST-CASES.md)) |
 | 수집 속도 | gcloud CLI → REST 직접 호출로 전체 자원 수집 **41.7초 → 6.6초** ([ADR-0009](docs/03-development/adr/0009-rest-reader.md)) |
 | 실제 실행 | 방화벽 규칙 로깅 켜기 · 보안 API 사용 설정을 승인 → 실행 → 재점검까지 실제 프로젝트에서 확인 |
-| 테스트 | **345개**, push · PR마다 CI (Python 3.10 · 3.12) + 지식 답변 평가 회귀 게이트 |
+| 테스트 | **346개**, push · PR마다 CI (Python 3.10 · 3.12) + 지식 답변 평가 회귀 게이트 |
 
 ## 1분 데모 (클라우드 계정 없이)
 
@@ -143,4 +143,4 @@ python -m guardian web --demo-only --port 8765                 # 공개 데모 �
 - **Code decides, LLM explains, humans approve.** 31 deterministic checks produce the verdicts; the LLM only summarizes and may adjust priority by one level with a stated reason. Security-degrading changes are pinned to "high" risk.
 - **Approval-bound execution.** Each approval is bound to a hash of the change spec plus the resource's state fingerprint, expires in 24h, and is re-validated right before execution (TOCTOU). Commands come from fixed templates, run only through an impersonated executor service account (no key files), are re-verified with the same checks, auto-rolled back on failure, and recorded in a hash-chained audit log.
 - **Curated knowledge over raw search.** Questions hit an approved knowledge base first; web answers are redacted before search, labeled "unverified", and only enter the knowledge base after admin review. Measured 100% correct KB answers and 0% false matches on an 87-question evaluation set.
-- **Engineering process.** 345 tests with fake gcloud/HTTP/LLM (no cloud access in CI), a deterministic retrieval-quality regression gate in CI, 14 ADRs, per-purpose LLM token/latency/cost metering, prompt-injection tests with an instruction-following fake model, OpenAPI spec, Terraform + keyless (OIDC) Cloud Run deploy of a public demo, runbook, and a written postmortem.
+- **Engineering process.** 346 tests with fake gcloud/HTTP/LLM (no cloud access in CI), a deterministic retrieval-quality regression gate in CI, 14 ADRs, per-purpose LLM token/latency/cost metering, prompt-injection tests with an instruction-following fake model, OpenAPI spec, Terraform + keyless (OIDC) Cloud Run deploy of a public demo, runbook, and a written postmortem.

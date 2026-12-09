@@ -35,7 +35,7 @@ jobs:
       REGION: ${{ vars.GCP_REGION }}
       IMAGE: ${{ vars.GCP_IMAGE_REPO }}/guardian
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # CI 가 통과한 바로 그 커밋을 배포한다
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}

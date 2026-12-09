@@ -1,0 +1,17 @@
+{
+  "note": "python -m guardian kb eval --gate 의 기준선 (LLM 없음, 결정적). 좋아졌을 때만 python -m guardian kb eval --update-baseline 으로 갱신.",
+  "thresholds": {
+    "threshold": 0.17,
+    "strict_threshold": 0.7
+  },
+  "metrics": {
+    "top1_correct": 52,
+    "top3_correct": 63,
+    "candidate_correct": 62,
+    "kb_correct": 10,
+    "kb_wrong_item": 0,
+    "trap_answered": 2,
+    "paraphrase": 64,
+    "traps": 23
+  }
+}

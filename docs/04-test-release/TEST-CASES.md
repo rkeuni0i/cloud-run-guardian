@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 기준 | 2026-12-02 |
-| 자동 테스트 | `python -m pytest -q` → **329개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
+| 자동 테스트 | `python -m pytest -q` → **342개 통과** (클라우드 접속 없음) · GitHub Actions CI 가 push·PR 마다 Python 3.10·3.12 로 실행 + ruff(버그·보안 규칙) + pip-audit(의존성 취약점) + 지식 답변 평가 회귀(`kb eval --gate`) (`.github/workflows/ci.yml`) · CodeQL 주 1회·PR 마다 (`.github/workflows/codeql.yml`) |
 | 수동 테스트 | 아래 TC 표. 결과: ✅ 통과 · ❌ 실패 · ⏸ 보류(전제 조건 미충족) · ⬜ 미실행 |
 | 환경 | 로그인 모드 `127.0.0.1:8765` (실제 실습 프로젝트, 실제 실행 기본) / 확인용 `127.0.0.1:8799` (로컬 모드·데모 데이터) |
 
@@ -22,6 +22,7 @@
 | `test_execute.py` | 13 | 실행기: 허용 명령·금지 플래그·가장 강제, 재점검(오류 시 `unverified`), 롤백, 가장 권한 없을 때 실행 안 함, 중복 요청 방지·정리, 재검토(승인 대기·실행 후), 채번 |
 | `test_rest.py` | 12 | REST 조회: 쓰기·다른 주소 거부, 값 검사, 토큰은 헤더로만, 페이지 이어 받기, gcloud 와 같은 결과 모양, 오류 분류, 사용량 프로젝트 재시도(동시 요청), 토큰 갱신 |
 | `test_qa.py` | 42 | 지식 검색·적합성·내부 정보 제거·후보 합치기·승인·사용 횟수 |
+| `test_eval_gate.py` | 13 | 평가 회귀 게이트: 지표 6개 각각 회귀 감지, 좋아짐은 통과, 평가 질문 수 변경은 실패, 저장소 기준선 통과, 엄격한 기준선·기준선 없음이면 종료 코드 1, `--llm` 과 같이 쓰면 거부 |
 | `test_prompt_injection.py` | 17 | 설정 값에 심은 인젝션 + 지시를 따르는 가짜 모델: 판정·개수 그대로, 우선순위·위험도 조정 한 단계, 지어낸 명령·링크 차단(위험 담당·최종 답변·지식 답변·변경 검토), 승인 전 조회 외 명령 0, 평문 비밀이 어떤 LLM 입력에도 없음, 출력 검사 단위 8개 |
 | `test_kb.py` | 17 | 지식베이스 형식·검증·내부 식별자 (kb.local.yaml 포함) |
 | `test_llm.py` · `test_llm_config.py` | 7 · 12 | Vertex 호출 형식, 기본 모델, 토큰 타임아웃, 오류 안내 |
@@ -83,6 +84,7 @@
 
 ```powershell
 python -m guardian kb eval                                  # LLM 없이 (기준점 측정)
+python -m guardian kb eval --gate                           # 회귀 게이트 — 기준선보다 나빠지면 종료 코드 1 (CI 와 같음)
 python -m guardian kb eval --llm --project <PROJECT_ID>    # Gemini 적합성 포함 (질문 87개 ≈ 호출 87회+, 소액)
 ```
 
@@ -91,5 +93,7 @@ python -m guardian kb eval --llm --project <PROJECT_ID>    # Gemini 적합성 �
 | 2026-12-02 1차 | gemini-3.8-flash | 59/64 = 92% | 0/23 = 0% | 0 |
 | 2026-12-02 2차 (항목 보강) | gemini-3.8-flash | 63/64 = 98% | 1/23 = 4% (승인으로 KB에 생긴 질문) | 0 |
 | 2026-12-02 3차 (평가 질문 갱신) | gemini-3.8-flash | **64/64 = 100%** | **0/23 = 0%** | 0 |
+
+**회귀 게이트 (CI, LLM 없음 · ADR-0013)** — 기준선 `knowledge_base/eval/baseline.json`, 2026-12-09: 검색 1위 정답 52/64 · 상위 3개 정답 63/64 · 기준점 이상 정답 후보 62/64 · LLM 없이 정답 10 · 엉뚱한 항목 0 · 함정 응답 2/23.
 
 > 관리자가 새 지식을 승인하면 함정 질문이 '지식베이스에 있는 질문'이 될 수 있습니다. 승인 후에는 `eval/questions.yaml` 의 함정 목록을 확인하세요.

@@ -150,6 +150,8 @@ python -m guardian kb ask "TLS가 뭐야?"                       # 지식베이�
 python -m guardian kb ask "..." --llm --project <PROJECT_ID>  # 적합성 확인·웹 검색까지 (Vertex AI 요금 발생)
 python -m guardian kb eval                                    # 평가 질문으로 기준점 측정 (LLM 없음)
 python -m guardian kb eval --llm --project <PROJECT_ID>       # 적합성 확인까지 측정 (질문 87개 = 호출 약 87회)
+python -m guardian kb eval --gate                             # 회귀 게이트: 기준선보다 나빠지면 종료 코드 1 (CI)
+python -m guardian kb eval --update-baseline                  # 좋아졌을 때 기준선(knowledge_base/eval/baseline.json) 올리기
 python -m guardian kb candidates --status pending             # 지식 후보 목록
 python -m guardian kb decide KC-20261201-0001 approve --by admin
 ```

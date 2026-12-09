@@ -59,7 +59,7 @@ variable "private_llm" {
 }
 
 variable "private_users" {
-  description = "IAP 를 통과할 수 있는 사람 (예: [\"user:me@example.com\"]). 프로젝트 수준 IAP 권한이 이미 있으면 비워도 됨"
+  description = "접속할 수 있는 사람 (예: [\"user:me@example.com\"]). iap 방식이면 서비스 단위 IAP 권한, invoker 방식이면 서비스 run.invoker"
   type        = list(string)
   default     = []
 }
@@ -68,4 +68,20 @@ variable "private_admins" {
   description = "앱 관리자 이메일 (지식 후보 승인·감사 기록·AI 사용량 화면)"
   type        = list(string)
   default     = []
+}
+
+variable "private_access" {
+  description = "비공개판 접속 제한: \"iap\" (IAP, 서비스 단위 권한에 iap.admin 필요) 또는 \"invoker\" (Cloud Run IAM + gcloud run services proxy)"
+  type        = string
+  default     = "iap"
+  validation {
+    condition     = contains(["iap", "invoker"], var.private_access)
+    error_message = "private_access 는 iap 또는 invoker"
+  }
+}
+
+variable "private_proxy_port" {
+  description = "invoker 방식에서 gcloud run services proxy 가 여는 로컬 포트 (OAuth 리디렉션 URI http://localhost:<포트>/auth/callback)"
+  type        = number
+  default     = 8080
 }

@@ -3,20 +3,26 @@
 # 비밀 값이 Terraform 상태 파일·저장소에 남지 않게 Terraform 밖에서 넣는다.
 #
 # 먼저: Google Cloud 콘솔 > API 및 서비스 > 사용자 인증 정보 > 해당 OAuth 클라이언트(웹 애플리케이션) 에
-#       '승인된 리디렉션 URI' 로 https://<서비스>-<프로젝트 번호>.<리전>.run.app/auth/callback 추가.
+#       '승인된 리디렉션 URI' 추가 — IAP 방식 https://<서비스>-<프로젝트 번호>.<리전>.run.app/auth/callback ·
+#       invoker 방식(gcloud run services proxy) http://localhost:8080/auth/callback
 #       이 스크립트는 그 주소를 계산해 보여 주고, JSON 의 redirect_uris 에도 넣어서 올린다.
 #
-# 사용: bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON 경로> [REGION] [SERVICE]
+# 사용: bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON 경로> [REGION] [SERVICE] [iap|invoker]
 set -euo pipefail
 
 PROJECT="${1:?프로젝트 ID 를 주세요}"
 CLIENT="${2:?OAuth 클라이언트 JSON 경로를 주세요}"
 REGION="${3:-asia-northeast3}"
 SERVICE="${4:-guardian-private}"
+ACCESS="${5:-iap}"
 SECRET="guardian-oauth-client"
 
 NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
-CALLBACK="https://${SERVICE}-${NUMBER}.${REGION}.run.app/auth/callback"
+if [ "$ACCESS" = "invoker" ]; then
+  CALLBACK="http://localhost:8080/auth/callback"   # gcloud run services proxy --port 8080
+else
+  CALLBACK="https://${SERVICE}-${NUMBER}.${REGION}.run.app/auth/callback"
+fi
 echo "리디렉션 URI (OAuth 클라이언트에 등록돼 있어야 로그인됨): $CALLBACK"
 
 PY="$(command -v python || command -v python3)"

@@ -31,15 +31,18 @@ gcloud run deploy "$SERVICE" --image "$REF" --region "$REGION" --project "$PROJE
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT" --format='value(status.url)')"
 if [ "$SERVICE" != "guardian-demo" ]; then
-  # 비공개판(B2): 로그인 안 한 요청은 IAP 가 Google 로그인으로 돌려보내야 한다 (앱까지 오면 안 됨)
-  echo "== 3/3 IAP 가 막고 있는지 확인"
+  # 비공개판(B2): 인증 없는 요청은 앱까지 오면 안 된다
+  #   IAP 방식 → Google 로그인으로 302 · Cloud Run IAM 인증(invoker) 방식 → 403
+  echo "== 3/3 인증 없는 요청을 막고 있는지 확인"
   CODE="$(curl -s -o /dev/null -w '%{http_code}' "$URL/")"
   LOC="$(curl -s -o /dev/null -w '%{redirect_url}' "$URL/")"
   case "$CODE $LOC" in
-    "302 https://accounts.google.com/"*|"401 "*) echo "ok · 로그인 안 한 요청은 IAP 가 막음 ($CODE)";;
-    *) echo "IAP 가 막지 않아요: HTTP $CODE $LOC" >&2; exit 1;;
+    "302 https://accounts.google.com/"*) echo "ok · 인증 없는 요청은 IAP 가 막음 (302 → Google 로그인)";;
+    "401 "*|"403 "*) echo "ok · 인증 없는 요청은 막힘 ($CODE)";;
+    *) echo "인증 없는 요청이 막히지 않아요: HTTP $CODE $LOC" >&2; exit 1;;
   esac
-  echo "배포 완료: $URL  (이미지 $REF) — 브라우저로 열어 IAP · 앱 로그인을 거치세요"
+  echo "배포 완료: $URL  (이미지 $REF)"
+  echo "  IAP 방식: 브라우저로 위 주소 · invoker 방식: gcloud run services proxy $SERVICE --region $REGION --project $PROJECT --port 8080 → http://localhost:8080"
   exit 0
 fi
 

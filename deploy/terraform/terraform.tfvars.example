@@ -8,5 +8,6 @@ project_id = "<PROJECT_ID>"
 # 비공개 실제판 (IAP 뒤, 로그인 · 본인 권한 조회 · 실행 없음) — deploy/README.md 'B2' 순서대로
 # enable_private = true
 # private_llm    = true                          # false 면 Vertex AI 역할을 주지 않고 규칙 기반 챗봇
+# private_access = "iap"                         # iap.admin 이 없으면 "invoker" (gcloud run services proxy 로 접속)
 # private_users  = ["user:<YOUR_EMAIL>"]
 # private_admins = ["<YOUR_EMAIL>"]

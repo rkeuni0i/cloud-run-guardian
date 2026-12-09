@@ -1,7 +1,10 @@
 # Cloud Run Guardian 비공개 실제판 (B2) — enable_private = true 일 때만 만든다
 #
 # 공개 데모와 다른 점
-#   - 앞단 IAP(Identity-Aware Proxy): Google 계정으로 IAP 를 통과한 사람만 접속 (allUsers 없음)
+#   - 접속 제한 (allUsers 없음) — private_access 로 고른다
+#       "iap"     : 앞단 IAP. 허용한 Google 계정만 브라우저로 바로 접속. 서비스 단위 IAP 권한을 주려면 iap.admin 필요
+#       "invoker" : Cloud Run IAM 인증. private_users 에게만 이 서비스 run.invoker →
+#                   각자 PC 에서 `gcloud run services proxy` 로 http://localhost:8080 접속 (iap.admin 없는 계정용)
 #   - 앱 자체도 Google 로그인 모드: 점검(조회)은 로그인한 사람 본인의 권한·토큰으로, 읽기 전용 (ADR-0004)
 #   - Gemini 사용: 실행 서비스 계정에 Vertex AI 사용자 역할 하나만 (private_llm = false 면 없음, 규칙 기반 챗봇)
 #   - 실제 변경 실행 없음(--dry-run): 컨테이너에 gcloud·실행 계정 가장 권한을 넣지 않는다. 승인해도 명령만 만든다
@@ -11,8 +14,12 @@
 
 locals {
   private = var.enable_private ? 1 : 0
+  iap     = var.enable_private && var.private_access == "iap" ? 1 : 0
   # Cloud Run 의 결정적 주소 (서비스 만들기 전에 OAuth 리디렉션 URI 를 등록할 수 있게)
-  private_url = "https://${var.private_service_name}-${data.google_project.this.number}.${var.region}.run.app"
+  # invoker 방식은 gcloud run services proxy 로 들어오므로 앱이 아는 주소는 localhost (OAuth 리디렉션도 여기로)
+  private_url = (var.private_access == "iap"
+    ? "https://${var.private_service_name}-${data.google_project.this.number}.${var.region}.run.app"
+  : "http://localhost:${var.private_proxy_port}")
 }
 
 data "google_project" "this" {}
@@ -55,8 +62,8 @@ resource "google_cloud_run_v2_service" "private" {
   provider            = google-beta # iap_enabled 는 아직 google-beta 에만 있음
   name                = var.private_service_name
   location            = var.region
-  ingress             = "INGRESS_TRAFFIC_ALL" # 주소는 열려 있지만 IAP 를 통과해야만 앱에 닿는다
-  iap_enabled         = true
+  ingress             = "INGRESS_TRAFFIC_ALL" # 주소는 열려 있지만 IAP 또는 Cloud Run IAM 인증을 통과해야만 앱에 닿는다
+  iap_enabled         = var.private_access == "iap"
   deletion_protection = false
 
   template {
@@ -122,27 +129,36 @@ resource "google_cloud_run_v2_service" "private" {
   depends_on = [google_secret_manager_secret_iam_member.private_reads_oauth, google_project_service.apis]
 }
 
-# IAP 가 서비스를 호출할 수 있게 (IAP 서비스 에이전트 → run.invoker). 다른 누구에게도 invoker 없음.
+# [iap] IAP 가 서비스를 호출할 수 있게 (IAP 서비스 에이전트 → run.invoker). 다른 누구에게도 invoker 없음.
 resource "google_project_service_identity" "iap" {
-  count    = local.private
+  count    = local.iap
   provider = google-beta
   service  = "iap.googleapis.com"
 }
 
 resource "google_cloud_run_v2_service_iam_member" "private_iap_invoker" {
-  count    = local.private
+  count    = local.iap
   name     = google_cloud_run_v2_service.private[0].name
   location = var.region
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_project_service_identity.iap[0].email}"
 }
 
-# IAP 를 통과할 수 있는 사람 (이 서비스에만)
+# [iap] IAP 를 통과할 수 있는 사람 (이 서비스에만, iap.admin 필요)
 resource "google_iap_web_cloud_run_service_iam_member" "private_users" {
-  for_each               = var.enable_private ? toset(var.private_users) : toset([])
+  for_each               = local.iap == 1 ? toset(var.private_users) : toset([])
   project                = var.project_id
   location               = var.region
   cloud_run_service_name = google_cloud_run_v2_service.private[0].name
   role                   = "roles/iap.httpsResourceAccessor"
   member                 = each.value
+}
+
+# [invoker] 이 서비스를 호출할 수 있는 사람 (이 서비스에만 — run.admin 으로 가능)
+resource "google_cloud_run_v2_service_iam_member" "private_invokers" {
+  for_each = var.enable_private && var.private_access == "invoker" ? toset(var.private_users) : toset([])
+  name     = google_cloud_run_v2_service.private[0].name
+  location = var.region
+  role     = "roles/run.invoker"
+  member   = each.value
 }

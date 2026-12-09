@@ -1,5 +1,14 @@
 # 릴리즈 노트
 
+## v2.7 · 2026-12-09 — 지식 답변 평가 회귀 CI
+
+### 개발·운영
+- **지식 답변 평가가 CI 에 들어갔어요**: PR 마다 평가 질문 87개를 LLM 없이 돌려, 검색 1위 정답·상위 3개 정답·기준점 이상 후보·LLM 없이 맞힌 수·엉뚱한 항목·함정 응답이 기준선(`knowledge_base/eval/baseline.json`)보다 나빠지면 실패해요. 결과 표는 CI 잡 요약에 남아요.
+- 새 명령: `python -m guardian kb eval --gate` (기준선과 비교) · `--update-baseline` (좋아졌을 때 기준선 올리기). ([ADR-0013](../03-development/adr/0013-eval-regression-gate.md))
+- 사용자 화면·API 는 바뀌지 않았어요.
+
+---
+
 ## v2.6 · 2026-12-09 — 프롬프트 인젝션 대비 강화
 
 ### 바뀐 동작

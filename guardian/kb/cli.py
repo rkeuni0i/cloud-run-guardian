@@ -21,6 +21,10 @@ def add_parser(sub) -> None:
     show = kb_sub.add_parser("show", help="항목 하나 보기")
     show.add_argument("id")
     ev = kb_sub.add_parser("eval", help="평가 질문으로 유사도 기준점 측정 (기본: LLM 호출 없음)")
+    gate = ev.add_mutually_exclusive_group()
+    gate.add_argument("--gate", action="store_true",
+                      help="회귀 게이트: eval/baseline.json 보다 나빠지면 종료 코드 1 (CI, LLM 없이만)")
+    gate.add_argument("--update-baseline", action="store_true", help="기준선을 지금 값으로 저장 (LLM 없이만)")
     ask = kb_sub.add_parser("ask", help="지식 답변 에이전트에게 질문 (기본: 지식베이스만, --llm 이면 적합성 확인·검색까지)")
     ask.add_argument("question")
     cand = kb_sub.add_parser("candidates", help="지식 후보 목록 (검색 답변 → 관리자 승인 대기)")
@@ -49,16 +53,57 @@ def _llm(args: argparse.Namespace):
     return GeminiText(VertexGemini(args.project, model=args.llm_model, location=args.llm_location))
 
 
+def _eval_gate(args: argparse.Namespace, root: Path, ev, rep, svc) -> int:
+    """kb eval --gate / --update-baseline. 기준선과 비교해 나빠진 지표가 있으면 1."""
+    current = ev.gate_metrics(rep)
+    thresholds = {"threshold": svc.threshold, "strict_threshold": svc.strict_threshold}
+    if args.update_baseline:
+        p = ev.write_baseline(root, current, thresholds)
+        print(json.dumps({"baseline": str(p), "metrics": current}, ensure_ascii=False, indent=2) if args.json
+              else f"기준선 저장: {p}\n" + "\n".join(f"  {k}: {v}" for k, v in current.items()))
+        return 0
+    baseline = ev.load_baseline(root)
+    if baseline is None:
+        print(f"기준선 파일이 없습니다: {ev.baseline_path(root)} — 먼저 python -m guardian kb eval --update-baseline")
+        return 1
+    cmp = ev.compare_baseline(current, baseline)
+    if args.json:
+        print(json.dumps({"mode": "code", "gate": cmp, "current": current, "baseline": baseline.get("metrics"),
+                          "thresholds": thresholds, "result": rep.to_dict()}, ensure_ascii=False, indent=2))
+        return 0 if cmp["passed"] else 1
+    base = baseline.get("metrics", {})
+    print(f"평가 회귀 게이트 · 질문 {rep.total}개 · LLM 없음 · 기준점 {svc.threshold} / 엄격 {svc.strict_threshold}\n")
+    for key, (direction, label) in ev.GATE_METRICS.items():
+        sign = "≥" if direction == "min" else "≤"
+        print(f"  {label}: {current[key]}  (기준선 {sign} {base.get(key, '-')})")
+    for line in cmp["improvements"]:
+        print(f"\n  ↑ 좋아짐 — {line}")
+    if cmp["improvements"] and cmp["passed"]:
+        print("  기준선을 올리려면: python -m guardian kb eval --update-baseline")
+    if cmp["passed"]:
+        print("\n✅ 기준선보다 나빠진 지표 없음")
+        return 0
+    print("\n❌ 나빠진 지표:")
+    for line in cmp["regressions"]:
+        print(f"  - {line}")
+    return 1
+
+
 def _qa_commands(args: argparse.Namespace, root: Path) -> int:
     from ..agents.qa.candidates import CandidateError
+    from ..agents.qa import evaluate as ev
     from ..agents.qa.evaluate import TARGET_KB, TARGET_WRONG, _NoSearch, recommend_thresholds, run_eval
     from ..agents.qa.service import QAService
     if args.kb_cmd == "eval":
+        if (args.gate or args.update_baseline) and args.llm:
+            raise SystemExit("--gate · --update-baseline 은 LLM 없이만 씁니다 (결과가 매번 같아야 비교할 수 있음)")
         llm = _llm(args)
         svc = QAService(root, db_path=":memory:", llm=llm, searcher=_NoSearch())
         questions = load_eval(root)
         rec = recommend_thresholds(svc.index, questions)
         rep = run_eval(svc, questions)
+        if args.gate or args.update_baseline:
+            return _eval_gate(args, root, ev, rep, svc)
         if args.json:
             print(json.dumps({"mode": "llm" if llm else "code", "current": {"threshold": svc.threshold,
                               "strict_threshold": svc.strict_threshold}, "result": rep.to_dict(),

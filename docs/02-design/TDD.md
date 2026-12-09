@@ -88,7 +88,7 @@ ASGI 미들웨어가 요청마다 설정·복원하고, FastAPI 스레드풀과 
 
 ## 6. 테스트 전략
 
-자동 311개(`pytest`): 규칙·점수·툴 31개(가짜 gcloud)·REST 실행기(가짜 HTTP)·에이전트 배분·툴 격리·승인 정책·실행기·인증·지식 답변·LLM 설정·LLM 사용량 기록. 화면은 수동 시나리오 + 브라우저 자동 확인. 상세: [TEST-CASES.md](../04-test-release/TEST-CASES.md)
+자동 312개(`pytest`): 규칙·점수·툴 31개(가짜 gcloud)·REST 실행기(가짜 HTTP)·에이전트 배분·툴 격리·승인 정책·실행기·인증·지식 답변·LLM 설정·LLM 사용량 기록. 화면은 수동 시나리오 + 브라우저 자동 확인. 상세: [TEST-CASES.md](../04-test-release/TEST-CASES.md)
 
 ## 7. 열린 문제
 

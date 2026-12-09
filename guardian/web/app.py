@@ -150,7 +150,8 @@ def create_app(project: str, runner: Runner | None = None,
         pr = ctx.current()
         return bool(pr and pr.is_admin) if login else kb_admin
 
-    app = FastAPI(title="Cloud Run Guardian", docs_url=None, redoc_url=None, openapi_url=None)
+    from .. import __version__
+    app = FastAPI(title="Cloud Run Guardian", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     store = ScopedAnalysisStore()
     engines: dict[tuple[str, str], ChatEngine] = {}
     projects_caches: dict[str, dict] = {}

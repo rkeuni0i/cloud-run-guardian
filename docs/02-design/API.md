@@ -1,6 +1,6 @@
 # API 명세서
 
-- 기준: 2026-12-02 · 로그인 모드(`--oauth-client`) 기준 42개 경로 · 47개 동작
+- 기준: 2026-12-02 · 로그인 모드(`--oauth-client`) 기준 43개 경로 · 48개 동작
 - **기계용 명세**: [openapi.json](openapi.json) — 코드에서 자동 생성(OpenAPI 3.1). 다시 만들기: [아래 6절](#6-openapijson-다시-만들기)
 - 서버 실행 중에는 FastAPI 기본 문서 `/docs`는 **꺼져 있습니다**(공격 표면 축소). 명세는 위 파일로 봅니다.
 
@@ -78,6 +78,7 @@
 | `GET /api/me` | — | 내 정보 (가명 번호·상태·동의 버전) |
 | `DELETE /api/me` | `DeleteIn {confirm*: "탈퇴"}` | 실제 파기 보고 `{erased:{…}}` + `Clear-Site-Data` |
 | `GET /api/admin/summary` | — | 개요: 회원·대기·설정 경고 |
+| `GET /api/admin/llm-usage?days=7` | `days` 1~90 | LLM 호출 기록 요약 `{days, total, by_purpose{용도: {calls, errors, search_calls, input_tokens, output_tokens, thinking_tokens, ms_p50, ms_p95, cost_usd, unpriced}}, since, pricing}`. 비용은 추정(USD). 공개 데모에서는 404 |
 | `GET /api/admin/guardians` | — | 확인 대기 (연락처 가림) |
 | `POST /api/admin/guardians/{user_id}/reveal` | — | 연락처 원문 (감사 기록) |
 | `POST /api/admin/guardians/{user_id}/verify` | `GuardianVerifyIn {method*(phone\|email\|in_person\|document\|other), note}` | 확인 → active |

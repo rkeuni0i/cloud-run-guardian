@@ -285,6 +285,7 @@ def test_admin_pages_only_for_listed_emails(env):
     assert user.get("/admin").status_code == 403
     assert user.get("/api/kb/candidates").status_code == 403
     assert user.get("/api/admin/summary").status_code == 403
+    assert user.get("/api/admin/llm-usage").status_code == 403              # AI 사용량도 관리자만
     assert admin.get("/api/me").json()["is_admin"]
     assert admin.get("/admin").status_code == 200
     # 로그인 모드의 관리자는 점검 화면 대신 관리자 화면으로 (사용자는 그대로 점검 화면)
@@ -298,6 +299,7 @@ def test_admin_pages_only_for_listed_emails(env):
     s = admin.get("/api/admin/summary").json()
     assert s["login"] and s["users"]["active"] == 2 and s["kb_entries"] > 50
     assert admin.get("/api/kb/candidates").status_code == 200
+    assert admin.get("/api/admin/llm-usage").json()["days"] == 7
     assert admin.get("/api/kb/entries/check-1-2").json()["title"]
 
 

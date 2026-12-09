@@ -5,7 +5,7 @@ import json
 
 from ...tools.base import AREAS, STATUS_LABEL
 from ..checklist import lookup_checklist
-from ..llm import LLMError, TextLLM
+from ..llm import LLMError, TextLLM, complete_as
 
 RISK_LABEL = {"low": "낮음", "medium": "중간", "high": "높음", "critical": "매우 높음"}
 AREA_NUM = {a: f"{'①②③④⑤'[i]}" for i, a in enumerate(AREAS)}
@@ -53,7 +53,7 @@ def compose_answer(report: dict, project: str, llm: TextLLM | None) -> tuple[str
                        for p in report["priorities"][:6]],
         "manual": [m["item_id"] for m in report["manual"]], "recommendations": len(report["recommendations"])}
     try:
-        out = llm.complete(ANSWER_SYSTEM, json.dumps(brief, ensure_ascii=False)[:8000]).text.strip()
+        out = complete_as("supervisor.report", llm, ANSWER_SYSTEM, json.dumps(brief, ensure_ascii=False)[:8000]).text.strip()
         return (out or text), (llm.model if out else "code")
     except LLMError:
         return text, "code"

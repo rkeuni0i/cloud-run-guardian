@@ -43,8 +43,40 @@
   function setHashArg(tab, arg) { history.replaceState(null, "", `#${tab}${arg ? `/${arg}` : ""}`); }
 
   // ------------------------------------------------------------ 개요
-  async function loadOverview() {
-    const [s, v] = await Promise.all([api("/api/admin/summary"), api("/api/kb/validate").catch(() => null)]);
+  // LLM 호출 기록 (최근 7일): 용도별 호출·실패·토큰·응답 시간·추정 비용
+const PURPOSE_LABELS = {
+  "chat.agent": "챗봇 에이전트", "qa.relevance": "지식 적합성 확인", "qa.kb_focus": "지식 답변 다듬기",
+  "qa.kb_context": "지식 답변 맥락 적용", "qa.web_search": "웹 검색", "qa.compose": "검색 답변 정리",
+  "supervisor.routing": "요청 해석", "supervisor.report": "통합 보고서", "change.intake": "변경 요청 해석",
+  "change.review": "변경 검토 설명", "ping": "연결 확인", "other": "기타",
+};
+const RISK_AREA_LABELS = { visibility: "가시성 부족", misconfig: "잘못된 구성", access: "액세스 관리",
+  workload: "동적 워크로드", compliance: "규정 준수" };
+function llmUsageCard(u) {
+  const label = (k) => PURPOSE_LABELS[k] || (k.startsWith("risk.") ? `위험 담당 · ${RISK_AREA_LABELS[k.slice(5)] || k.slice(5)}` : k);
+  const n = (x) => (x == null ? "-" : Number(x).toLocaleString("ko-KR"));
+  const usd = (x) => `$${Number(x || 0).toFixed(4)}`;
+  const t = u.total || {};
+  const rows = Object.entries(u.by_purpose || {});
+  return h("div", { class: "card" },
+    h("h3", { class: "first" }, `AI 사용량 (최근 ${u.days}일)`),
+    t.calls ? h("p", { class: "small" },
+      `호출 ${n(t.calls)}회 (실패 ${n(t.errors)}) · 입력 ${n(t.input_tokens)} · 출력 ${n(t.output_tokens)} · 생각 ${n(t.thinking_tokens)} 토큰 · `
+      + `응답 p50 ${n(t.ms_p50)}ms · p95 ${n(t.ms_p95)}ms · 추정 ${usd(t.cost_usd)}`
+      + (t.search_calls ? ` · 웹 검색 ${n(t.search_calls)}건` : ""))
+      : h("p", { class: "small muted" }, "기록된 호출이 없어요."),
+    rows.length ? h("table", { class: "small" },
+      h("thead", {}, h("tr", {}, ["용도", "호출", "실패", "입력", "출력+생각", "p95", "추정 비용"].map((c) => h("th", {}, c)))),
+      h("tbody", {}, rows.map(([k, r]) => h("tr", {},
+        h("td", {}, label(k)), h("td", {}, n(r.calls)), h("td", {}, n(r.errors)), h("td", {}, n(r.input_tokens)),
+        h("td", {}, n(r.output_tokens + r.thinking_tokens)), h("td", {}, r.ms_p95 == null ? "-" : `${n(r.ms_p95)}ms`),
+        h("td", {}, usd(r.cost_usd)))))) : null,
+    h("p", { class: "small muted" }, u.pricing || ""));
+}
+
+async function loadOverview() {
+    const [s, v, u] = await Promise.all([api("/api/admin/summary"), api("/api/kb/validate").catch(() => null),
+      api("/api/admin/llm-usage?days=7").catch(() => null)]);
     const c = s.candidates || {};
     $("c-count").textContent = c.pending || 0;
     $("kb-count").textContent = s.kb_entries || 0;
@@ -73,6 +105,7 @@
           row("운영자·보호책임자 정보", (st.legal_missing || []).length ? `입력 필요: ${st.legal_missing.join(", ")} (환경변수 GUARDIAN_*)` : "입력됨",
               !(st.legal_missing || []).length),
           row("감사 기록 체인", st.audit_ok ? "정상" : "위·변조 의심", st.audit_ok))),
+      u ? llmUsageCard(u) : null,
       v && v.items.length ? h("div", { class: "card" }, h("h3", { class: "first" }, `지식베이스 검증 (오류 ${v.errors} · 경고 ${v.warnings})`),
         h("ul", { class: "small" }, v.items.slice(0, 20).map((i) => h("li", {}, `[${i.level === "error" ? "오류" : "경고"}] ${i.where}: ${i.message}`)))) : null);
   }

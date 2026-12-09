@@ -25,7 +25,7 @@ from ... import context as ctx
 from ...collect import Runner
 from ...tools.inventory import Inventory, collect_inventory
 from ...tools.registry import sections_for, tool_for_item
-from ..llm import LLMError, TextLLM, parse_json
+from ..llm import LLMError, TextLLM, complete_as, parse_json
 from .catalog import KINDS
 from .changes import HANDLERS, InvalidTarget, check_item, fingerprint, target_still_failing
 from .identity import LIVE_KINDS, ExecutionRefused, check_command, executor_account, with_identity
@@ -209,7 +209,7 @@ def build_change_graph(deps: ChangeDeps, checkpointer):
                      "better": state["direction"]["better"], "from": pv["from"], "to": pv["to"], "impacts": pv["impacts"],
                      "cost": pv["cost"], "code_risk": code_risk}
             try:
-                data = parse_json(deps.llm.complete(REVIEW_SYSTEM, json.dumps(brief, ensure_ascii=False, default=str)[:4000],
+                data = parse_json(complete_as("change.review", deps.llm, REVIEW_SYSTEM, json.dumps(brief, ensure_ascii=False, default=str)[:4000],
                                                     json_output=True).text)
                 if str(data.get("explanation") or "").strip():
                     review["explanation"] = str(data["explanation"])[:800]

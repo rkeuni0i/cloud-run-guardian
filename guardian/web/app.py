@@ -261,6 +261,9 @@ def create_app(project: str, runner: Runner | None = None,
     if changes is None:
         changes = PermissionChangeService(factory, llm=agent_llm, execute=executor)
     app.state.changes = changes
+    if not demo_only and getattr(changes.store, "db_path", None):
+        from .. import llm_usage            # LLM 호출 기록을 같은 DB 에 (llm_calls 표, 90일 보관)
+        llm_usage.USAGE.attach_db(changes.store.db_path)
     app.state.default_project = project
     app.state.agents = AgentService(factory, llm=agent_llm, qa=qa, changes=changes)
     # 공개 데모도 방문자(익명 ID)별로 자기 변경 요청만 보이게 로그인 모드처럼 나눈다

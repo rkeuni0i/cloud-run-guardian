@@ -15,6 +15,13 @@ python -m guardian web --project <PROJECT_ID> --port 8765 --oauth-client <클라
 python -m guardian web --demo-only --port 8765                                # 공개 데모 모드 (가짜 데이터 · LLM 없음 · 실제 변경 없음)
 ```
 
+AI 사용량 보기 (호출 없이 DB 만 읽음):
+
+```powershell
+python -m guardian llm-usage                 # 최근 7일: 용도별 호출·실패·토큰·응답 시간(p50/p95)·추정 비용
+python -m guardian llm-usage --days 30 --json
+```
+
 `web` 공통 옵션: `--port` 를 안 주면 환경변수 `PORT`(없으면 8000), `--host` 를 안 주면 환경변수 `GUARDIAN_HOST`(없으면 `127.0.0.1`). 컨테이너는 `GUARDIAN_HOST=0.0.0.0` 으로 띄웁니다.
 
 **공개 데모 모드(`--demo-only`)**: `--project` 가 필요 없고 데모 프로젝트만 보여 줍니다. 로그인·관리자·업로드·계정 경로는 404, LLM 과 실제 실행은 꺼지고(같이 켜면 시작 거부), 방문자마다 익명 쿠키(`guardian_demo`, 6시간)로 변경 요청 목록이 분리됩니다. 승인하면 드라이런 결과만 남습니다. 배포 방법: [deploy/README.md](../deploy/README.md)

@@ -29,16 +29,16 @@
 | [사용 설명서](USAGE.md) | 명령어·옵션·에이전트별 동작 (예전 README 본문) |
 | [코딩 · Git 컨벤션](03-development/CONVENTIONS.md) | Python·JS·테스트·지식베이스 규칙, 브랜치·커밋 |
 | [PR 템플릿](../.github/pull_request_template.md) | 보안·개인정보 체크리스트 포함 |
-| [ADR 목록](03-development/adr/README.md) | 중요한 기술 결정 11건 |
+| [ADR 목록](03-development/adr/README.md) | 중요한 기술 결정 12건 |
 
 ## 4. 테스트 · 배포
 
 | 문서 | 내용 |
 |---|---|
-| [테스트 케이스 · QA 시트](04-test-release/TEST-CASES.md) | 자동 테스트 312개 구성, 수동 TC와 결과, 지식 답변 평가 기록 |
+| [테스트 케이스 · QA 시트](04-test-release/TEST-CASES.md) | 자동 테스트 329개 구성, 수동 TC와 결과, 지식 답변 평가 기록 |
 | [공개 데모 배포](../deploy/README.md) | Cloud Run 공개 데모: Dockerfile, Terraform, GitHub OIDC 배포, 자기 점검 |
 | [배포 계획서 · 런북](04-test-release/RELEASE-PLAN-RUNBOOK.md) | 배포 전 확인, 순서, 설정 값, 실제 실행 켜기, 롤백 |
-| [릴리즈 노트](04-test-release/RELEASE-NOTES.md) | v2.0~v2.5 새 기능·개선·버그 수정·알려진 제한 (최신: v2.5 AI 사용량 기록) |
+| [릴리즈 노트](04-test-release/RELEASE-NOTES.md) | v2.0~v2.6 새 기능·개선·버그 수정·알려진 제한 (최신: v2.6 프롬프트 인젝션 대비 강화) |
 
 ## 5. 운영
 

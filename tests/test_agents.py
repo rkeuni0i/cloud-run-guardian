@@ -281,7 +281,8 @@ def test_risk_agent_llm_can_adjust_priority_but_not_status():
     area = out["report"]["by_area"]["misconfig"]
     assert area["risk"] == "medium" and area["interpreted_by"] == "fake-gemini"
     p22 = next(p for p in out["report"]["priorities"] if p["item_id"] == "2-2")
-    assert (p22["base_priority"], p22["priority"], p22["adjust_reason"]) == ("P0", "P2", "Cloud Build 기본 버킷")
+    # P2 를 원했어도 기본값(P0)에서 한 단계까지만 (ADR-0012)
+    assert (p22["base_priority"], p22["priority"], p22["adjust_reason"]) == ("P0", "P1", "Cloud Build 기본 버킷")
     reviewed = out["graph_risk"]["children"][0]["children"]
     assert next(i for i in reviewed if i["rule_id"] == "2-2")["failed"] == 1        # 판정은 그대로
     assert not any(p["item_id"] == "2-6" for p in out["report"]["priorities"])      # VM 없음(해당 없음)

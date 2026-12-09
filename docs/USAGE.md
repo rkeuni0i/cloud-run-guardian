@@ -210,5 +210,6 @@ python -m guardian kb decide KC-20261201-0001 approve --by admin
 - LLM 은 대화 이해와 도구 호출만 합니다: `get_overview`, `get_service`, `explain_finding`, `set_public`, `analyze_project`, `list_rules`.
   판정·점수·수정 명령은 규칙 엔진 결과만 쓰고, 명령은 LLM 이 아니라 엔진이 만든 것을 별도 블록으로 표시합니다.
 - 환경변수 값 같은 비밀은 LLM 에 보내지 않습니다. 도구 결과 속 문자열은 '데이터'로만 다루도록 지시합니다(프롬프트 인젝션 방어).
+- 그래도 모델이 지시를 따를 수 있다고 보고: 위험 담당의 우선순위·위험도 조정은 한 단계까지, 입력에 없는 `gcloud` 등 명령이나 링크를 쓴 AI 글은 코드가 만든 글(템플릿·승인된 원문·검색 근거)로 바꿔 보여 줍니다 (ADR-0012).
 - LLM 호출이 실패하면 규칙 기반 챗봇으로 자동 전환합니다. 끄려면 `--no-llm`, 모델 변경은 `--llm-model`.
 - 호출한 만큼 프로젝트(Vertex AI)에 비용이 발생합니다.

@@ -8,6 +8,7 @@
                                                executor (실행 계정 가장으로 실행) → verifier → record_audit → 끝
                                                                          └(실패)→ rollback ┘
 LLM 이 하는 일은 intake(자연어일 때)와 security_review(설명·대안·위험도 조정) 두 곳뿐.
+security_review 의 글에 근거에 없는 명령·링크가 있으면 에이전트 의견을 버린다 (ADR-0012).
 보안 방향 판정·승인 확인·명령 생성·실행은 코드와 사람이 한다. 승인 없이 executor 로 가는 엣지는 없다.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ from ... import context as ctx
 from ...collect import Runner
 from ...tools.inventory import Inventory, collect_inventory
 from ...tools.registry import sections_for, tool_for_item
+from ..guard import check_output
 from ..llm import LLMError, TextLLM, complete_as, parse_json
 from .catalog import KINDS
 from .changes import HANDLERS, InvalidTarget, check_item, fingerprint, target_still_failing
@@ -208,9 +210,16 @@ def build_change_graph(deps: ChangeDeps, checkpointer):
             brief = {"change": state["label"], "target": state["target"], "direction": dir_, "worse": state["direction"]["worse"],
                      "better": state["direction"]["better"], "from": pv["from"], "to": pv["to"], "impacts": pv["impacts"],
                      "cost": pv["cost"], "code_risk": code_risk}
+            payload = json.dumps(brief, ensure_ascii=False, default=str)[:4000]
             try:
-                data = parse_json(complete_as("change.review", deps.llm, REVIEW_SYSTEM, json.dumps(brief, ensure_ascii=False, default=str)[:4000],
-                                                    json_output=True).text)
+                data = parse_json(complete_as("change.review", deps.llm, REVIEW_SYSTEM, payload, json_output=True).text)
+                alts = [a for a in (data.get("alternatives") or []) if isinstance(a, dict)]
+                written = "\n".join(str(x) for x in [data.get("explanation"), data.get("risk_reason"),
+                                                      *(data.get("context_notes") or []),
+                                                      *(f"{a.get('title')} {a.get('why')}" for a in alts)])
+                code_alts = " ".join(f"{a.get('title')} {a.get('why')}" for a in h.alternatives)
+                if err := check_output(written, payload, review["explanation"], code_alts):
+                    raise LLMError(err)              # 근거에 없는 명령·링크 → 에이전트 의견 전체를 버리고 코드 검토만
                 if str(data.get("explanation") or "").strip():
                     review["explanation"] = str(data["explanation"])[:800]
                     review["by"] = deps.llm.model

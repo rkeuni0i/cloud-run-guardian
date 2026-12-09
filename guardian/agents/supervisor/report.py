@@ -5,6 +5,7 @@ import json
 
 from ...tools.base import AREAS, STATUS_LABEL
 from ..checklist import lookup_checklist
+from ..guard import check_output
 from ..llm import LLMError, TextLLM, complete_as
 
 RISK_LABEL = {"low": "낮음", "medium": "중간", "high": "높음", "critical": "매우 높음"}
@@ -43,7 +44,7 @@ def _score(s) -> str:
 
 
 def compose_answer(report: dict, project: str, llm: TextLLM | None) -> tuple[str, str]:
-    """(답변, 작성 주체). LLM 실패 시 코드 템플릿."""
+    """(답변, 작성 주체). LLM 실패·근거에 없는 명령/링크가 있으면 코드 템플릿."""
     text = template_answer(report, project)
     if llm is None:
         return text, "code"
@@ -52,11 +53,14 @@ def compose_answer(report: dict, project: str, llm: TextLLM | None) -> tuple[str
         "priorities": [{k: p[k] for k in ("priority", "item_id", "title", "evidence", "adjust_reason")}
                        for p in report["priorities"][:6]],
         "manual": [m["item_id"] for m in report["manual"]], "recommendations": len(report["recommendations"])}
+    payload = json.dumps(brief, ensure_ascii=False)[:8000]
     try:
-        out = complete_as("supervisor.report", llm, ANSWER_SYSTEM, json.dumps(brief, ensure_ascii=False)[:8000]).text.strip()
-        return (out or text), (llm.model if out else "code")
+        out = complete_as("supervisor.report", llm, ANSWER_SYSTEM, payload).text.strip()
     except LLMError:
         return text, "code"
+    if not out or check_output(out, payload, text):
+        return text, "code"
+    return out, llm.model
 
 
 # ---------------------------------------------------------------- '5대 위험' 그래프 (기존 MindMap 노드 형식)

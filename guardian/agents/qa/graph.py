@@ -17,6 +17,7 @@ from typing import Callable
 
 from langgraph.graph import END, START, StateGraph
 
+from ..guard import check_output
 from ..llm import LLMError, TextLLM, complete_as, parse_json
 from .candidates import CandidateStore
 from .redact import Redactor
@@ -196,7 +197,7 @@ def build_qa_graph(deps: QADeps):
                     f"질문: {state['question']}\n" + (f"[맥락]\n{ctx}\n" if ctx else "")
                     + f"[승인된 답변 · {e.id}]\n{e.answer[:3000]}").text.strip()
                 fit = _lead_only(fit, e.answer)
-                if fit:
+                if fit and not check_output(fit, e.answer, ctx or "", state["question"]):
                     return {"answer": fit, "approved": e.answer, "source": "kb",
                             "citations": [{"type": "kb", "id": e.id, "title": e.title, "version": e.version}],
                             "related": [], "trace": ["answer_from_kb", "focus"]}
@@ -207,7 +208,7 @@ def build_qa_graph(deps: QADeps):
                 add = complete_as(
                     "qa.kb_context", deps.llm, KB_CONTEXT_SYSTEM,
                     f"질문: {state['question']}\n[맥락]\n{ctx}\n[승인된 답변]\n{e.answer[:3000]}").text.strip()
-                if add:
+                if add and not check_output(add, e.answer, ctx, state["question"]):
                     answer += f"\n\n**지금 보고 있는 항목에 적용하면**\n{add}"
             except LLMError:
                 pass
@@ -239,7 +240,10 @@ def build_qa_graph(deps: QADeps):
                 parts.append(f"[맥락]\n{ctx}")
             parts.append(f"[검색 근거]\n{state['search_text'][:6000]}")
             try:
-                answer = complete_as("qa.compose", deps.llm, COMPOSE_SYSTEM, "\n\n".join(parts)).text.strip() or answer
+                composed = complete_as("qa.compose", deps.llm, COMPOSE_SYSTEM, "\n\n".join(parts)).text.strip()
+                urls = " ".join(str(s.get("url", "")) for s in state.get("search_sources") or [])
+                if composed and not check_output(composed, state["search_text"], urls, ctx or "", state["question"]):
+                    answer = composed           # 검색 근거에 없는 명령·링크를 지어냈으면 검색 근거 그대로 보여 준다
             except LLMError:
                 pass
         hits = state.get("hits") or []

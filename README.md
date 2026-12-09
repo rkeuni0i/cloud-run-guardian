@@ -28,7 +28,8 @@ AI로 빠르게 앱을 만들어 Cloud Run에 올리는 개발자는 늘었지�
 - 점검 툴 31개는 **결정론적 코드**입니다. 위험 담당 에이전트는 툴을 모두 실행한 뒤 LLM에게 **요약과 우선순위 해석만** 맡깁니다. ([ADR-0002](docs/03-development/adr/0002-code-runs-tools-llm-interprets.md))
 - LLM은 위험도를 **사유와 함께 한 단계까지만** 조정할 수 있고, 보안을 낮추는 변경은 '높음' 아래로 내릴 수 없습니다.
 - 변경 경로는 사용자 문장에 개선 의사가 **코드 규칙으로 확인될 때만** 열립니다. LLM 판단만으로는 열리지 않습니다.
-- 환경변수 **값**은 LLM에 보내지 않고, 툴 결과 속 문자열은 지시가 아닌 데이터로만 다룹니다 (프롬프트 인젝션 대비).
+- 환경변수 **값**은 LLM에 보내지 않고, 툴 결과 속 문자열은 지시가 아닌 데이터로만 다룹니다.
+- 프롬프트 인젝션은 '막는다'가 아니라 **모델이 따라도 피해가 없게** 설계합니다: 우선순위 조정은 한 단계까지, 입력에 없는 명령·링크를 쓴 답변은 코드가 만든 글로 대체. 지시를 그대로 따르는 가짜 모델로 테스트합니다. ([ADR-0012](docs/03-development/adr/0012-prompt-injection-damage-limits.md))
 
 ### 2. 사람이 승인한 '바로 그 변경'만 실행한다
 
@@ -77,7 +78,7 @@ flowchart TB
 | LLM | Vertex AI Gemini (`gemini-3.8-flash`), Google 검색 grounding · API 키 없이 gcloud 토큰 |
 | 점검 | Google Cloud REST API 직접 조회 (읽기 전용), 체크리스트 31개 · 규칙 엔진 5개 |
 | 웹 | FastAPI · SSE 진행 표시 · Google OAuth(OIDC) · CSRF · 사용자별 데이터 분리 |
-| 품질 | pytest 312개 (가짜 gcloud · 가짜 HTTP · 가짜 LLM, 클라우드 접속 없음) · GitHub Actions |
+| 품질 | pytest 329개 (가짜 gcloud · 가짜 HTTP · 가짜 LLM, 클라우드 접속 없음) · GitHub Actions |
 
 ## 결과
 
@@ -87,7 +88,7 @@ flowchart TB
 | 지식 답변 정확도 | 평가 질문 87개 중 지식베이스로 답할 질문 **64/64 (100%)**, 함정 질문 오답 **0/23 (0%)** — 실제 Gemini, 3차 측정 ([기록](docs/04-test-release/TEST-CASES.md)) |
 | 수집 속도 | gcloud CLI → REST 직접 호출로 전체 자원 수집 **41.7초 → 6.6초** ([ADR-0009](docs/03-development/adr/0009-rest-reader.md)) |
 | 실제 실행 | 방화벽 규칙 로깅 켜기 · 보안 API 사용 설정을 승인 → 실행 → 재점검까지 실제 프로젝트에서 확인 |
-| 테스트 | **312개**, push · PR마다 CI (Python 3.10 · 3.12) |
+| 테스트 | **329개**, push · PR마다 CI (Python 3.10 · 3.12) |
 
 ## 1분 데모 (클라우드 계정 없이)
 
@@ -118,7 +119,7 @@ python -m guardian web --demo-only --port 8765                 # 공개 데모 �
 |---|---|
 | 기획 | [PRD](docs/01-planning/PRD.md) · [요구사항(SRS)](docs/01-planning/SRS.md) · [WBS](docs/01-planning/WBS.md) |
 | 설계 | [기술 설계서](docs/02-design/TDD.md) · [아키텍처](docs/02-design/architecture.md) · [시퀀스](docs/02-design/sequence-diagrams.md) · [API (48개 동작)](docs/02-design/API.md) · [ERD](docs/02-design/ERD.md) |
-| 결정 기록 | [ADR 11건](docs/03-development/adr/README.md) — 왜 이렇게 만들었는지 |
+| 결정 기록 | [ADR 12건](docs/03-development/adr/README.md) — 왜 이렇게 만들었는지 |
 | 테스트·배포 | [공개 데모 배포](deploy/README.md) · [테스트 케이스](docs/04-test-release/TEST-CASES.md) · [배포 런북](docs/04-test-release/RELEASE-PLAN-RUNBOOK.md) · [릴리즈 노트](docs/04-test-release/RELEASE-NOTES.md) |
 | 운영 | [트러블슈팅](docs/05-operations/TROUBLESHOOTING.md) · [장애 보고서: 세션 쿠키 충돌](docs/05-operations/POSTMORTEM-2026-12-02-session-cookie.md) |
 | 개인정보 | [로그인 · 개인정보 설계](docs/login-privacy.md) — 가명 ID, 만 14세 미만 동의, 탈퇴 시 실제 파기 |
@@ -142,4 +143,4 @@ python -m guardian web --demo-only --port 8765                 # 공개 데모 �
 - **Code decides, LLM explains, humans approve.** 31 deterministic checks produce the verdicts; the LLM only summarizes and may adjust priority by one level with a stated reason. Security-degrading changes are pinned to "high" risk.
 - **Approval-bound execution.** Each approval is bound to a hash of the change spec plus the resource's state fingerprint, expires in 24h, and is re-validated right before execution (TOCTOU). Commands come from fixed templates, run only through an impersonated executor service account (no key files), are re-verified with the same checks, auto-rolled back on failure, and recorded in a hash-chained audit log.
 - **Curated knowledge over raw search.** Questions hit an approved knowledge base first; web answers are redacted before search, labeled "unverified", and only enter the knowledge base after admin review. Measured 100% correct KB answers and 0% false matches on an 87-question evaluation set.
-- **Engineering process.** 312 tests with fake gcloud/HTTP/LLM (no cloud access in CI), 11 ADRs, per-purpose LLM token/latency/cost metering, OpenAPI spec, Terraform + keyless (OIDC) Cloud Run deploy of a public demo, runbook, and a written postmortem.
+- **Engineering process.** 329 tests with fake gcloud/HTTP/LLM (no cloud access in CI), 12 ADRs, per-purpose LLM token/latency/cost metering, prompt-injection tests with an instruction-following fake model, OpenAPI spec, Terraform + keyless (OIDC) Cloud Run deploy of a public demo, runbook, and a written postmortem.

@@ -38,3 +38,34 @@ variable "initial_image" {
   type        = string
   default     = "us-docker.pkg.dev/cloudrun/container/hello"
 }
+
+# ------------------------------------------------------------------ 비공개 실제판 (private.tf)
+variable "enable_private" {
+  description = "IAP 뒤 비공개 실제판(로그인 · 본인 권한으로 조회 · 실행 없음)을 만들지"
+  type        = bool
+  default     = false
+}
+
+variable "private_service_name" {
+  description = "비공개판 Cloud Run 서비스 이름"
+  type        = string
+  default     = "guardian-private"
+}
+
+variable "private_llm" {
+  description = "비공개판에서 Gemini 사용 (실행 계정에 roles/aiplatform.user 부여). false 면 규칙 기반 챗봇"
+  type        = bool
+  default     = true
+}
+
+variable "private_users" {
+  description = "IAP 를 통과할 수 있는 사람 (예: [\"user:me@example.com\"]). 프로젝트 수준 IAP 권한이 이미 있으면 비워도 됨"
+  type        = list(string)
+  default     = []
+}
+
+variable "private_admins" {
+  description = "앱 관리자 이메일 (지식 후보 승인·감사 기록·AI 사용량 화면)"
+  type        = list(string)
+  default     = []
+}

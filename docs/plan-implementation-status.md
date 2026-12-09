@@ -152,7 +152,7 @@
 ### 기능 확장 (기획안 로드맵)
 20. **비인가 접근 탐지·대응** (1차 기획 기능 3, 아직 코드 없음) — Cloud Run 요청 로그(401/403 급증, `/.env`·`/wp-admin` 같은 스캐너 경로, SQLi·XSS 패턴), 감사 로그(모르는 주체의 `SetIamPolicy`·`UpdateService`), Cloud Armor 이벤트 → 위협 분류 → 단계별 대응 가이드.
 21. **Phase 6 중위험** — 카나리(트래픽 0% → 확인 → 전환), 서비스 계정·시크릿·max-instances·버킷, 알림(메일·Slack).
-22. **Phase 7** — Cloud Run 비공개 배포(IAP · 저장소·실행기 구성 결정 필요. 공개 데모는 `deploy/` 로 완료), 2인 승인, 고위험 변경, 관리자 요청서 전달, Eventarc/일정 점검(변경은 승인 대기), 담당 에이전트 추가(예: Cloud SQL), 회귀 평가 세트.
+22. **Phase 7** — Cloud Run 비공개 배포는 IAP + 본인 토큰 조회 + 실행 없음 + 임시 저장으로 구성(ADR-0014, `deploy/terraform/private.tf`). 남은 것: 영구 저장(Cloud SQL 등)·클라우드에서 실제 실행, 2인 승인, 고위험 변경, 관리자 요청서 전달, Eventarc/일정 점검(변경은 승인 대기), 담당 에이전트 추가(예: Cloud SQL), 회귀 평가 세트.
 23. **담당별 preview 툴** (기획 그림의 "check ×N + preview").
 24. **Guardian MCP 서버** — 점검·설명만 열어 다른 에이전트가 툴로 쓰게.
 25. **배포 전 단계로 확장** (`gcp_ai.md`) — 컨테이너 이미지·IaC 취약점 검사(SCA·IaC), 외부 동적 스캔(DAST, 예: Nuclei).

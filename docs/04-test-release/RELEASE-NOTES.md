@@ -1,5 +1,15 @@
 # 릴리즈 노트
 
+## v2.8 · 2026-12-09 — 비공개 실제판 배포 구성 (IAP)
+
+### 배포·운영
+- **실제 프로젝트를 점검하는 비공개판**을 Cloud Run 에 올릴 수 있어요: 앞단 IAP 로 허용한 Google 계정만 들어오고, 앱 로그인 뒤 본인 권한으로 읽기 전용 점검. 실제 변경 실행은 꺼져 있고(승인하면 명령만), 기록은 인스턴스가 살아 있는 동안만 남아요. ([ADR-0014](../03-development/adr/0014-private-instance-iap.md), [배포 안내](../../deploy/README.md))
+- Terraform `enable_private` (기본 꺼짐), `deploy/private-secret.sh` (OAuth 클라이언트를 Secret Manager 로 — 상태 파일에 안 남음), `deploy.sh` 가 비공개판이면 IAP 가 막는지 확인.
+- Gemini 호출 토큰: Cloud Run 안에서는 메타데이터 서버에서 받아요 (키 파일·gcloud 없음).
+- 공개 데모는 v2.7 로 다시 배포했어요.
+
+---
+
 ## v2.7 · 2026-12-09 — 지식 답변 평가 회귀 CI
 
 ### 개발·운영

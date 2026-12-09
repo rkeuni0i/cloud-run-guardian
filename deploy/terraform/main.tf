@@ -18,10 +18,19 @@ terraform {
       source  = "hashicorp/google"
       version = "~> 6.0"
     }
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "~> 6.0"
+    }
   }
 }
 
 provider "google" {
+  project = var.project_id
+  region  = var.region
+}
+
+provider "google-beta" { # 비공개판(private.tf)의 Cloud Run IAP 설정만
   project = var.project_id
   region  = var.region
 }
@@ -121,7 +130,8 @@ resource "google_cloud_run_v2_service" "demo" {
 
   lifecycle {
     # 이미지는 GitHub Actions 또는 deploy/deploy.sh 가 digest 로 배포한다
-    ignore_changes = [template[0].containers[0].image, client, client_version]
+    # scaling: gcloud run deploy 가 서비스 수준 빈 scaling 블록을 남긴다 (기능 차이 없음)
+    ignore_changes = [template[0].containers[0].image, client, client_version, scaling]
   }
   depends_on = [google_project_service.apis]
 }

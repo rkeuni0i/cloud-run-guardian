@@ -1,6 +1,6 @@
-# 공개 데모 배포 (Cloud Run)
+# Cloud Run 배포 — 공개 데모 · 비공개 실제판
 
-누구나 열 수 있는 **읽기 전용 체험판**을 Cloud Run 에 올립니다.
+누구나 열 수 있는 **읽기 전용 체험판**을 Cloud Run 에 올립니다. 실제 프로젝트를 점검하는 IAP 뒤 비공개판은 [아래](#비공개-실제판-b2--iap-뒤).
 
 | 항목 | 공개 데모의 동작 |
 |---|---|
@@ -91,6 +91,36 @@ python -m guardian scan-live --project <PROJECT_ID> --public guardian-demo
 
 - 익명 방문자 분리는 쿠키 기준이라, 쿠키를 매번 새로 만드는 봇은 서버 메모리를 조금씩 씁니다. 인스턴스 최대 2개·메모리 512Mi 로 상한을 두고, 인스턴스가 바뀌면 초기화됩니다.
 - 조직 정책에 `iam.allowedPolicyMemberDomains`(도메인 제한 공유)가 있으면 `allUsers` 호출 허용이 거절됩니다. 그때는 공개 데모를 쓸 수 없고 관리자 확인이 필요합니다.
+
+## 비공개 실제판 (B2 · IAP 뒤)
+
+공개 데모와 같은 이미지로, **실제 프로젝트를 점검하는 비공개판**을 따로 띄웁니다. ([ADR-0014](../docs/03-development/adr/0014-private-instance-iap.md))
+
+| 항목 | 비공개판의 동작 |
+|---|---|
+| 접속 | Cloud Run IAP — 허용한 Google 계정만 (`allUsers` 없음) → 그다음 앱 Google 로그인 |
+| 조회 | 로그인한 사람 **본인 토큰**으로, 읽기 전용 (실행 계정에는 조회 권한 없음) |
+| LLM | Gemini (실행 계정에 `roles/aiplatform.user` 하나) · `private_llm = false` 면 끔 |
+| 변경 실행 | 없음 (`--dry-run`, 승인하면 명령만) |
+| 저장 | 컨테이너 `/tmp` SQLite · 인스턴스 최대 1개 — 0개로 줄면 기록이 사라짐 |
+
+```mermaid
+flowchart LR
+  U[허용한 사용자] -->|Google 로그인| IAP[IAP<br/>서비스 단위 접근 권한]
+  IAP -->|IAP 서비스 에이전트만 invoker| RUN[Cloud Run guardian-private<br/>guardian-private-run]
+  RUN -->|사용자 본인 토큰 · 읽기 전용| GCP[(점검 대상 프로젝트)]
+  RUN -->|메타데이터 서버 토큰| V[Vertex AI Gemini]
+  SM[(Secret Manager<br/>OAuth 클라이언트)] -->|이 비밀 하나만| RUN
+```
+
+순서 (처음 한 번):
+
+1. 콘솔 **API 및 서비스 → 사용자 인증 정보**의 OAuth 클라이언트(웹 애플리케이션)에 승인된 리디렉션 URI 추가: `https://guardian-private-<프로젝트 번호>.<리전>.run.app/auth/callback` (2번 스크립트가 정확한 주소를 보여 줌)
+2. `terraform.tfvars` 에 `enable_private = true` · `private_users` · `private_admins` → `terraform apply` (자원 8개: 실행 계정, Vertex 역할, 비밀 그릇·읽기 권한, 서비스, IAP 서비스 에이전트·invoker, IAP 접근 권한)
+3. `bash deploy/private-secret.sh <PROJECT_ID> <OAuth 클라이언트 JSON>` — 비밀 값은 Terraform 상태에 남지 않음
+4. `bash deploy/deploy.sh <PROJECT_ID> asia-northeast3 guardian-private` — 이미지 digest 배포 + 로그인 안 한 요청을 IAP 가 막는지 확인
+
+되돌리기: `enable_private = false` 로 바꾸고 `terraform apply` (비공개판 자원만 지워짐, 공개 데모는 그대로).
 
 ## 지우기
 

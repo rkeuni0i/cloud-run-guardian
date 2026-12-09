@@ -4,6 +4,7 @@
 # 먼저 deploy/terraform 으로 인프라(이미지 저장소 · 실행 계정 · 서비스)를 만들어 둔다.
 #
 # 사용: bash deploy/deploy.sh <PROJECT_ID> [REGION] [SERVICE]
+#   SERVICE 가 guardian-demo 가 아니면(예: guardian-private) 비공개판으로 보고 IAP 가 막는지 확인한다.
 set -euo pipefail
 
 PROJECT="${1:?프로젝트 ID 를 주세요: bash deploy/deploy.sh <PROJECT_ID>}"
@@ -28,8 +29,21 @@ DIGEST="$(gcloud artifacts docker images describe "$IMAGE" --project "$PROJECT" 
 REF="${IMAGE%:*}@${DIGEST}"
 gcloud run deploy "$SERVICE" --image "$REF" --region "$REGION" --project "$PROJECT" --quiet
 
-echo "== 3/3 공개 데모 모드로 떴는지 확인"
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT" --format='value(status.url)')"
+if [ "$SERVICE" != "guardian-demo" ]; then
+  # 비공개판(B2): 로그인 안 한 요청은 IAP 가 Google 로그인으로 돌려보내야 한다 (앱까지 오면 안 됨)
+  echo "== 3/3 IAP 가 막고 있는지 확인"
+  CODE="$(curl -s -o /dev/null -w '%{http_code}' "$URL/")"
+  LOC="$(curl -s -o /dev/null -w '%{redirect_url}' "$URL/")"
+  case "$CODE $LOC" in
+    "302 https://accounts.google.com/"*|"401 "*) echo "ok · 로그인 안 한 요청은 IAP 가 막음 ($CODE)";;
+    *) echo "IAP 가 막지 않아요: HTTP $CODE $LOC" >&2; exit 1;;
+  esac
+  echo "배포 완료: $URL  (이미지 $REF) — 브라우저로 열어 IAP · 앱 로그인을 거치세요"
+  exit 0
+fi
+
+echo "== 3/3 공개 데모 모드로 떴는지 확인"
 PY="$(command -v python || command -v python3)"
 curl -fsS "$URL/api/info" | "$PY" -c "import sys, json; d = json.load(sys.stdin); assert d['demo_only'] is True and not d['llm']['enabled'], d; print('ok · 지식베이스', d['kb']['entries'], '개')"
 test "$(curl -s -o /dev/null -w '%{http_code}' "$URL/admin")" = "404"

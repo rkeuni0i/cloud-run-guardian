@@ -15,9 +15,10 @@ import re
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from .. import llm_usage
 from ..web.llm import MAX_OUTPUT_TOKENS, LLMError, VertexGemini
 
-__all__ = ["GeminiText", "LLMError", "LLMReply", "TextLLM", "parse_json"]
+__all__ = ["GeminiText", "LLMError", "LLMReply", "TextLLM", "complete_as", "parse_json"]
 
 
 @dataclass
@@ -69,6 +70,12 @@ class GeminiText:
                 seen.add(url)
                 sources.append({"title": web.get("title") or web.get("domain") or url, "url": url})
         return LLMReply(text=text, sources=sources)
+
+
+def complete_as(purpose: str, llm: TextLLM, system: str, prompt: str, **kw) -> LLMReply:
+    """용도 이름을 붙여 호출한다 (llm_usage 의 용도별 호출 수·토큰·비용 집계용)."""
+    with llm_usage.purpose(purpose):
+        return llm.complete(system, prompt, **kw)
 
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.S)

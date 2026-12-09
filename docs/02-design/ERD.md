@@ -107,6 +107,13 @@ erDiagram
   KB_FILE {
     TEXT id "Markdown 머리말 id"
   }
+  llm_calls {
+    INTEGER id PK
+    REAL ts
+    TEXT purpose "용도 (qa.relevance 등)"
+    INTEGER input_tokens
+    INTEGER output_tokens
+  }
 ```
 
 ## 2. 테이블 명세
@@ -176,6 +183,21 @@ erDiagram
 | kb_candidate_events | seq(PK), candidate_id, at, action(created·merged·approve·approve_edited·hold·reject), actor, reason, detail(JSON) | 후보 이력. 질문자는 `actor` (탈퇴 시 그 사람 질문만 제거) |
 | kb_usage | entry_id(PK), hits, last_at | 항목별 답변 사용 횟수 (개인정보 없음) |
 
+### llm_calls — LLM 호출 기록 · `guardian/llm_usage.py`
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| id | INTEGER PK AUTOINCREMENT | |
+| ts | REAL | 호출 시각 (epoch 초) |
+| purpose | TEXT | 용도: `chat.agent` · `qa.relevance` · `qa.kb_focus` · `qa.kb_context` · `qa.web_search` · `qa.compose` · `risk.{영역}` · `supervisor.routing` · `supervisor.report` · `change.intake` · `change.review` · `ping` · `other` |
+| model · location | TEXT | 모델, 위치 (global 이 아니면 단가 10% 높음) |
+| ok · ms · error | INTEGER · INTEGER · TEXT | 성공 여부, 응답 시간, 실패 종류(`http_429`·`timeout`·`connect`…) |
+| input_tokens · output_tokens · thinking_tokens | INTEGER | 토큰 수 (생각 토큰은 출력 단가) |
+| search | INTEGER | Google 검색 연동 사용 (질의 단위 과금이라 건수만) |
+
+- **프롬프트·답변 내용과 사용자 식별자는 저장하지 않습니다.** 비용은 저장하지 않고 읽을 때 날짜별 단가표로 계산합니다.
+- 90일 지난 행은 서버 시작 때 지웁니다. 공개 데모 모드에서는 만들지 않습니다.
+
 ### checkpoints · writes — LangGraph 체크포인트 (`langgraph-checkpoint-sqlite` 가 만듦)
 
 변경 요청 thread의 상태를 노드마다 저장합니다. 승인 대기(`interrupt`) 중에 서버를 재시작해도 이어집니다. 탈퇴 시 `delete_thread`로 삭제합니다.
@@ -189,6 +211,7 @@ erDiagram
 | audit_log | 예 (행위자) | 영구 (위·변조 확인) | 내용 파기, 해시 유지 |
 | kb_candidate_events | 예 (질문자, 질문 원문) | 탈퇴까지 | 그 사람 질문 제거 / 혼자 만든 후보는 DELETE |
 | kb_usage | 아니요 | 영구 | 해당 없음 |
+| llm_calls | 아니요 (용도·토큰·시간만) | 90일 | 해당 없음 |
 | 세션 · 분석 결과 · 대화 기억 | 예 | 서버 메모리 | 즉시 삭제 |
 
 자세한 처리 기준: [login-privacy.md](../login-privacy.md)

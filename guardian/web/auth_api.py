@@ -21,6 +21,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from .. import context as ctx
+from .. import llm_usage
 from .accounts import POLICY_VERSION, AccountStore
 from urllib.parse import urlparse
 
@@ -223,6 +224,14 @@ def register(app: FastAPI, *, auth: AuthService | None, accounts: AccountStore |
     def admin_summary() -> dict:
         require_admin()
         return {"users": accounts.counts() if accounts else None, "login": auth is not None, **extra_summary()}
+
+    @app.get("/api/admin/llm-usage")
+    def admin_llm_usage(days: int = 7) -> dict:
+        """LLM 호출 기록 요약: 용도별 호출 수 · 실패 · 토큰 · 응답 시간(p50/p95) · 추정 비용. 내용·사용자는 남기지 않음."""
+        require_admin()
+        days = max(1, min(int(days), llm_usage.RETENTION_DAYS))
+        return {"days": days, **llm_usage.USAGE.summary(since=time.time() - days * 86400),
+                "pricing": llm_usage.PRICING_NOTE}
 
     @app.get("/api/admin/guardians")
     def admin_guardians() -> dict:

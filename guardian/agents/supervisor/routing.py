@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 
 from ...tools.base import AREAS, TOOLS
-from ..llm import LLMError, TextLLM, parse_json
+from ..llm import LLMError, TextLLM, complete_as, parse_json
 
 ITEM_RE = re.compile(r"(?<![\d.-])([1-5]-\d{1,2})(?![\d])")
 AREA_WORDS: dict[str, re.Pattern] = {
@@ -71,7 +71,7 @@ def interpret(request: str, llm: TextLLM | None = None) -> dict:
     if llm is None or base["mode"] in ("remediate", "change"):
         return base
     try:
-        data = parse_json(llm.complete(INTERPRET_SYSTEM, f"요청: {request[:500]}", json_output=True).text)
+        data = parse_json(complete_as("supervisor.routing", llm, INTERPRET_SYSTEM, f"요청: {request[:500]}", json_output=True).text)
     except LLMError:
         return base
     mode = data.get("mode") if data.get("mode") in ("review", "explain", "other") else base["mode"]

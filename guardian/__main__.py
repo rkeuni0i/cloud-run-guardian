@@ -76,6 +76,38 @@ def _cmd_scan_live(args: argparse.Namespace, ctx: Context) -> int:
     return 1 if any(not f.passed for f in findings) else 0
 
 
+def _cmd_llm_usage(args) -> int:
+    """LLM 호출 기록 요약 (DB 의 llm_calls 표). 호출 없이 읽기만."""
+    import json
+    import time
+    from pathlib import Path
+
+    from . import llm_usage
+    from .agents.qa.candidates import DEFAULT_DB
+    db = args.db or os.environ.get("GUARDIAN_DB") or str(DEFAULT_DB)
+    if not Path(db).exists():
+        print(f"DB 가 없어요: {db}")
+        return 2
+    log = llm_usage.UsageLog()
+    log.attach_db(db)
+    args.days = max(1, min(args.days, llm_usage.RETENTION_DAYS))
+    s = log.summary(since=time.time() - args.days * 86400)
+    if args.json:
+        print(json.dumps({"days": args.days, **s}, ensure_ascii=False, indent=1))
+        return 0
+    t = s["total"]
+    print(f"최근 {args.days}일 LLM 호출 {t['calls']}회 (실패 {t['errors']}) · 입력 {t['input_tokens']:,} · "
+          f"출력 {t['output_tokens']:,} · 생각 {t['thinking_tokens']:,} 토큰 · 추정 ${t['cost_usd']:.4f}")
+    if t["calls"]:
+        print(f"{'용도':<20}{'호출':>6}{'실패':>6}{'입력':>10}{'출력+생각':>12}{'p50ms':>8}{'p95ms':>8}{'추정$':>10}")
+        for k, r in s["by_purpose"].items():
+            print(f"{k:<20}{r['calls']:>6}{r['errors']:>6}{r['input_tokens']:>10,}"
+                  f"{r['output_tokens'] + r['thinking_tokens']:>12,}{r['ms_p50'] or 0:>8}{r['ms_p95'] or 0:>8}"
+                  f"{r['cost_usd']:>10.4f}")
+    print(llm_usage.PRICING_NOTE)
+    return 0
+
+
 def _cmd_llm_check(args) -> int:
     from .web.llm import LLMError, VertexGemini, ping
     project = args.llm_project or args.project
@@ -150,6 +182,11 @@ def main(argv: list[str] | None = None) -> int:
     add_llm_args(ping, project_help="Vertex AI 를 부를 프로젝트")
     ping.add_argument("--json", action="store_true", help="JSON으로 출력")
 
+    usage = sub.add_parser("llm-usage", help="LLM 호출 기록 요약: 용도별 호출·토큰·응답 시간·추정 비용 (읽기만)")
+    usage.add_argument("--days", type=int, default=7, help="최근 며칠 (기본 7, 최대 90)")
+    usage.add_argument("--db", help="DB 파일 (기본 GUARDIAN_DB 또는 data/guardian.db)")
+    usage.add_argument("--json", action="store_true", help="JSON으로 출력")
+
     from .kb import cli as kb_cli
     kb_cli.add_parser(sub)
     from .tools import cli as check_cli
@@ -168,6 +205,8 @@ def main(argv: list[str] | None = None) -> int:
         return agent_cli.run(args)
     if args.cmd == "changes":
         return changes_cli.run(args)
+    if args.cmd == "llm-usage":
+        return _cmd_llm_usage(args)
     if args.cmd == "llm-check":
         return _cmd_llm_check(args)
     if args.cmd == "web":

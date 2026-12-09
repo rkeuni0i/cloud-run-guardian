@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from ..llm import LLMError, TextLLM
+from ..llm import LLMError, TextLLM, complete_as
 
 MAX_SOURCES = 5
 
@@ -40,7 +40,7 @@ class GeminiWebSearch:
 
     def search(self, query: str) -> SearchResult:
         try:
-            reply = self.llm.complete(SEARCH_SYSTEM, f"질문: {query}", google_search=True)
+            reply = complete_as("qa.web_search", self.llm, SEARCH_SYSTEM, f"질문: {query}", google_search=True)
         except LLMError as e:
             raise SearchError(str(e)) from e
         if not reply.text:

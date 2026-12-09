@@ -17,7 +17,7 @@ from typing import Callable
 
 from langgraph.graph import END, START, StateGraph
 
-from ..llm import LLMError, TextLLM, parse_json
+from ..llm import LLMError, TextLLM, complete_as, parse_json
 from .candidates import CandidateStore
 from .redact import Redactor
 from .retrieve import KBHit, KBIndex
@@ -160,7 +160,7 @@ def build_qa_graph(deps: QADeps):
                     if e:
                         lines.append(f"- id: {e.id}\n  제목: {e.title}\n  이런 질문에 답함: {' / '.join(e.questions)}\n"
                                      f"  답변 앞부분: {e.answer[:400]}")
-                data = parse_json(deps.llm.complete(RELEVANCE_SYSTEM, "\n".join(lines), json_output=True).text)
+                data = parse_json(complete_as("qa.relevance", deps.llm, RELEVANCE_SYSTEM, "\n".join(lines), json_output=True).text)
                 pick = data.get("answer_id")
                 chosen = pick if pick in {h["id"] for h in cands} else None
                 reason = str(data.get("reason") or "")[:200]
@@ -191,8 +191,8 @@ def build_qa_graph(deps: QADeps):
         if deps.llm is not None:
             # 같은 항목에 걸린 다른 질문에 같은 원문을 복붙하지 않도록: 승인된 원문만 근거로 '이 질문'에 바로 답한다
             try:
-                fit = deps.llm.complete(
-                    KB_FOCUS_SYSTEM,
+                fit = complete_as(
+                    "qa.kb_focus", deps.llm, KB_FOCUS_SYSTEM,
                     f"질문: {state['question']}\n" + (f"[맥락]\n{ctx}\n" if ctx else "")
                     + f"[승인된 답변 · {e.id}]\n{e.answer[:3000]}").text.strip()
                 fit = _lead_only(fit, e.answer)
@@ -204,8 +204,8 @@ def build_qa_graph(deps: QADeps):
                 pass
         if ctx and deps.llm is not None:
             try:
-                add = deps.llm.complete(
-                    KB_CONTEXT_SYSTEM,
+                add = complete_as(
+                    "qa.kb_context", deps.llm, KB_CONTEXT_SYSTEM,
                     f"질문: {state['question']}\n[맥락]\n{ctx}\n[승인된 답변]\n{e.answer[:3000]}").text.strip()
                 if add:
                     answer += f"\n\n**지금 보고 있는 항목에 적용하면**\n{add}"
@@ -239,7 +239,7 @@ def build_qa_graph(deps: QADeps):
                 parts.append(f"[맥락]\n{ctx}")
             parts.append(f"[검색 근거]\n{state['search_text'][:6000]}")
             try:
-                answer = deps.llm.complete(COMPOSE_SYSTEM, "\n\n".join(parts)).text.strip() or answer
+                answer = complete_as("qa.compose", deps.llm, COMPOSE_SYSTEM, "\n\n".join(parts)).text.strip() or answer
             except LLMError:
                 pass
         hits = state.get("hits") or []

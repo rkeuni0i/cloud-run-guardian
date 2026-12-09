@@ -21,6 +21,7 @@ from typing import Any, Callable
 
 import httpx
 
+from .. import llm_usage
 from ..knowledge import CONCEPTS, KNOWLEDGE, explain
 from .analysis import Analysis, AnalysisStore
 from .graph import service_of, service_summaries
@@ -112,12 +113,24 @@ class VertexGemini:
                     f"/publishers/google/models/{model}:generateContent")
 
     def post_raw(self, body: dict) -> dict:
-        """generateContent 원본 응답 전체 (candidates · usageMetadata)."""
+        """generateContent 원본 응답 전체 (candidates · usageMetadata). 호출마다 llm_usage 에 기록."""
+        started = time.monotonic()
+        search = any("googleSearch" in t for t in body.get("tools") or [])
+
+        def record(ok: bool, error: str = "", usage: dict | None = None) -> None:
+            u = usage or {}
+            llm_usage.USAGE.record(llm_usage.Call(
+                ts=time.time(), purpose=llm_usage.current_purpose(), model=self.model, location=self.location,
+                ok=ok, ms=round((time.monotonic() - started) * 1000), search=search, error=error,
+                input_tokens=u.get("promptTokenCount") or 0, output_tokens=u.get("candidatesTokenCount") or 0,
+                thinking_tokens=u.get("thoughtsTokenCount") or 0))
+
         for attempt in range(2):
             try:
                 r = httpx.post(self.url, json=body, timeout=self.timeout,
                                headers={"Authorization": f"Bearer {self.token()}"})
             except httpx.HTTPError as e:
+                record(False, "timeout" if isinstance(e, httpx.TimeoutException) else "connect")
                 raise LLMError(f"Vertex AI 연결 실패: {e}") from e
             invalidate = getattr(self.token, "invalidate", None)
             if r.status_code == 401 and attempt == 0 and invalidate:
@@ -125,9 +138,12 @@ class VertexGemini:
                 continue
             break
         if r.status_code != 200:
+            record(False, f"http_{r.status_code}")
             hint = _STATUS_HINTS.get(r.status_code)
             raise LLMError(f"Vertex AI 오류 {r.status_code}: {r.text[:200]}" + (f"\n  ↳ {hint}" if hint else ""))
-        return r.json()
+        data = r.json()
+        record(True, usage=data.get("usageMetadata"))
+        return data
 
     def post(self, body: dict) -> dict:
         """generateContent 호출 → 첫 번째 candidate (content · groundingMetadata 포함)."""
@@ -156,11 +172,12 @@ class VertexGemini:
 def ping(gemini: VertexGemini) -> dict:
     """연결 확인용 짧은 호출 1번. 모델·위치·응답 시간·토큰 사용량을 돌려준다."""
     started = time.time()
-    data = gemini.post_raw({
-        "systemInstruction": {"parts": [{"text": "연결 확인용 호출이다. 'OK' 한 단어로만 답하라."}]},
-        "contents": [{"role": "user", "parts": [{"text": "연결 확인"}]}],
-        "generationConfig": {"temperature": 0, "maxOutputTokens": 1024},
-    })
+    with llm_usage.purpose("ping"):
+        data = gemini.post_raw({
+            "systemInstruction": {"parts": [{"text": "연결 확인용 호출이다. 'OK' 한 단어로만 답하라."}]},
+            "contents": [{"role": "user", "parts": [{"text": "연결 확인"}]}],
+            "generationConfig": {"temperature": 0, "maxOutputTokens": 1024},
+        })
     cand = (data.get("candidates") or [{}])[0]
     parts = (cand.get("content") or {}).get("parts") or []
     usage = data.get("usageMetadata") or {}
@@ -250,7 +267,8 @@ class GuardianAgent:
         final_text = ""
         tools_used: set[str] = set()
         for _ in range(MAX_TOOL_ROUNDS):
-            content = self.llm.generate(SYSTEM_PROMPT, contents, TOOLS)
+            with llm_usage.purpose("chat.agent"):
+                content = self.llm.generate(SYSTEM_PROMPT, contents, TOOLS)
             parts = content.get("parts", [])
             calls = [p["functionCall"] for p in parts if "functionCall" in p]
             texts = [p["text"] for p in parts if "text" in p and not p.get("thought")]

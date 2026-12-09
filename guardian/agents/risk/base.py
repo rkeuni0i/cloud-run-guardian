@@ -20,7 +20,7 @@ from ...tools.base import AREA_AGENT, AREAS
 from ...tools.inventory import Inventory
 from ...tools.registry import run_checks, tools_for
 from ..checklist import lookup_checklist, priority_of
-from ..llm import LLMError, TextLLM, parse_json
+from ..llm import LLMError, TextLLM, complete_as, parse_json
 from ..permission_change.catalog import recommend
 from ..state import PRIORITIES, RISK_LEVELS, Review
 
@@ -122,7 +122,7 @@ def build_risk_agent(spec: AreaSpec, inventory: Callable[[str], Inventory], llm:
             lines.append(f"- {c['item_id']} {c['title']} · 기본 우선순위 {it.get('priority', 'P2')} · {c['status']}\n"
                          f"  근거: {c['evidence'][:300]}\n  facts: {_facts_brief(c)}\n  왜 필요한가: {it.get('why', '')[:200]}")
         try:
-            reply = llm.complete(RISK_SYSTEM.format(area_label=AREAS[spec.area], criteria=spec.criteria),
+            reply = complete_as(f"risk.{spec.area}", llm, RISK_SYSTEM.format(area_label=AREAS[spec.area], criteria=spec.criteria),
                                  "\n".join(lines), json_output=True)
             return {"llm_view": _validate_view(parse_json(reply.text), checks) | {"by": llm.model}}
         except LLMError as e:

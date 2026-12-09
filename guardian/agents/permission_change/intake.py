@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from ..llm import LLMError, TextLLM, parse_json
+from ..llm import LLMError, TextLLM, complete_as, parse_json
 from .catalog import KINDS
 from .changes import HANDLERS
 
@@ -76,7 +76,7 @@ def from_text(text: str, names: dict, llm: TextLLM | None = None) -> tuple[dict 
     res = (f"서비스: {', '.join(names['services']) or '없음'}\n버킷: {', '.join(names['buckets']) or '없음'}\n"
            f"방화벽 규칙: {', '.join(names['rules']) or '없음'}")
     try:
-        data = parse_json(llm.complete(INTAKE_SYSTEM, f"[변경 종류]\n{kinds}\n[자원 목록]\n{res}\n[요청]\n{text[:500]}",
+        data = parse_json(complete_as("change.intake", llm, INTAKE_SYSTEM, f"[변경 종류]\n{kinds}\n[자원 목록]\n{res}\n[요청]\n{text[:500]}",
                                        json_output=True).text)
     except LLMError:
         return None, "code"

@@ -14,3 +14,4 @@
 | [ADR-0008](0008-port-scoped-session-cookie.md) | 세션 쿠키 이름에 포트를 붙인다 | 2026-12-02 |
 | [ADR-0009](0009-rest-reader.md) | Google Cloud 조회는 gcloud 대신 REST로 직접 | 2026-12-02 |
 | [ADR-0010](0010-public-demo-mode.md) | 공개 데모는 같은 앱의 데모 전용 모드로, 익명 방문자별 분리 | 2026-12-08 |
+| [ADR-0011](0011-llm-usage-metering.md) | LLM 사용량은 호출 한 곳에서 숫자만 기록, 비용은 읽을 때 날짜별 단가로 | 2026-12-09 |
